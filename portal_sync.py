@@ -200,14 +200,14 @@ def _chave(t):
 EXCLUIR = re.compile(r"unidade|estab|profission|notificador|(^|[._])ip([._]|$)|usuario|medico|laborat|cnes|hospital|email|telefone|fone|(^|[._])mae|responsavel|acompanhante", re.I)
 # Padrões (em ordem de preferência) aplicados ao ÚLTIMO trecho do nome do campo. Ajuste aqui depois do diagnóstico.
 CAMPOS_JSON = {
-    "logradouro": [r"^(logradouro|rua|endereco|end|logradouro_res(idencia)?|endereco_res(idencia)?)$", r"logradouro", r"^rua"],
-    "numero": [r"^(numero|num|nro|nr|numero_res(idencia)?|num_res(idencia)?|n_res)$", r"^num"],
-    "bairro": [r"^bairro(_res(idencia)?)?$", r"bairro"],
-    "distrito": [r"^distrito(_res(idencia)?)?$", r"distrito"],
-    "zona": [r"^zona(_res(idencia)?)?$", r"zona"],
-    "nascimento": [r"^(dt_?nasc(imento)?|data_?nasc(imento)?|nascimento)$", r"nasc"],
-    "idade": [r"^idade$", r"^idade"],
-    "classificacao": [r"(doenca|agravo_?esp|cid|classif|diagn)"],
+    "logradouro": [r"^fill-logradouro$", r"^(logradouro|rua|endereco)$", r"logradouro"],
+    "numero": [r"^fill-(numero|num|nro)(-res(idencia)?)?$", r"^(numero|num|nro)(_res(idencia)?)?$"],
+    "bairro": [r"^fill-bairro$", r"^paciente_bairro$", r"bairro"],
+    "distrito": [r"^fill-distrito$", r"distrito"],
+    "zona": [r"^fill-zona$", r"^zona"],
+    "nascimento": [r"^paciente_data_nasc$", r"^(dt_?nasc(imento)?|data_?nasc(imento)?|nascimento)$"],
+    "idade": [r"^paciente_idade$", r"^fill-idade$", r"^idade$"],
+    "classificacao": [r"^fill-campo2-agravo$", r"(doenca|agravo_?esp|cid|classif|diagn)"],
 }
 
 
@@ -233,8 +233,11 @@ def data_de(valor):
     m = re.search(r"(\d{4})-(\d\d)-(\d\d)", str(valor)) or None
     if m:
         return date(int(m[1]), int(m[2]), int(m[3]))
-    m = re.search(r"(\d\d)/(\d\d)/(\d{4})", str(valor))
-    return date(int(m[3]), int(m[2]), int(m[1])) if m else None
+    m = re.search(r"(\d\d)/(\d\d)/(\d{4})", str(valor)) or re.fullmatch(r"\s*(\d\d)(\d\d)(\d{4})\s*", str(valor))
+    try:
+        return date(int(m[3]), int(m[2]), int(m[1])) if m else None
+    except ValueError:
+        return None
 
 
 def montar_registro(item, campos):
@@ -321,7 +324,16 @@ def diagnostico(p):
         return
     log(f"Notificação aberta com sucesso pelo identificador: {como}")
     campos, plano = extrair_campos(dados)
-    log("Campos da notificação (só nomes e tipos): " + ", ".join(f"{c}:{type(v).__name__}" for c, v in plano)[:6000])
+    log("Quantidade de campos na notificação: %d" % len(plano))
+    forma_v = lambda v: re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", str(v)))[:40]
+    log("Formato (9=dígito, a=letra) de campos sem identificação: " + "; ".join(
+        f"{k.split('.')[-1]}='{forma_v(v)}'" for k, v in plano
+        if k.split(".")[-1] in ("paciente_data_nasc", "paciente_idade", "fill-idade", "fill-ck-idade", "data_notificacao",
+                                "semana_epidemiologica", "ano_epidemiologico", "agravo_slug")))
+    log("Valores de classificação/zona: " + "; ".join(f"{k.split('.')[-1]}='{str(v)[:30]}'" for k, v in plano
+        if k.split(".")[-1] in ("fill-campo2-agravo", "fill-zona", "status")))
+    log("Campos do formulário que parecem endereço (só nomes): " + ", ".join(
+        k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and re.search(r"num|dist|compl|ref|cep|bairro|logr|zona|resid|end", k, re.I)))
     for nome, (caminho, valor) in campos.items():
         log(f"  {nome}: " + (f"campo '{caminho}' preenchido ({len(str(valor))} caracteres)" if caminho else "NÃO encontrado"))
 
