@@ -362,34 +362,14 @@ def diagnostico(p):
         if k.split(".")[-1] in ("fill-campo2-agravo", "fill-zona", "status")))
     log("Campos do formulário que parecem endereço (só nomes): " + ", ".join(
         k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and re.search(r"num|dist|compl|ref|cep|bairro|logr|zona|resid|end", k, re.I)))
-    formas = []
-    for it in itens[1:9]:
-        try:
-            _, pl = extrair_campos(p.carregar(it)[0])
-            ks = [k for k, _ in pl]
-            if "dados_formulario.fill-logradouro" in ks:
-                j = ks.index("dados_formulario.fill-logradouro")
-                formas.append(f"{ks[j + 1].split('.')[-1]}='{forma_v(pl[j + 1][1])}'")
-        except Exception:
-            pass
-    freq, sn = Counter(), Counter()
-    for it in itens[:15]:
-        try:
-            _, pl = extrair_campos(p.carregar(it)[0])
-        except Exception:
-            continue
-        for k, v in pl:
-            if k.startswith("dados_formulario") and re.fullmatch(r"\d{1,5}", str(v).strip()):
-                freq[k.split(".")[-1]] += 1
-            if k.startswith("dados_formulario") and re.fullmatch(r"(?i)s/?n", str(v).strip()):
-                sn[k.split(".")[-1]] += 1
-    log("Campos do formulário com valor numérico curto (nome:quantas notificações): " + ", ".join(f"{k}:{n}" for k, n in freq.most_common(25)))
-    nomeados = sorted({k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and not re.fullmatch(r"input_\d+", k.split(".")[-1])})
-    log("Campos nomeados do formulário (sem os input_N): " + ", ".join(nomeados))
-    log("Campos input_70 em diante com valor numérico curto: " + ", ".join(
-        f"{k}:{n}" for k, n in sorted(freq.items()) if k.startswith("input_") and int(k[6:]) >= 70))
-    log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
-    log("Campo logo após o logradouro em outras notificações (nome e formato): " + "; ".join(formas))
+    alvo = next((i for i in itens if i["paciente"].upper().startswith("NEUZA R")), None)
+    if alvo:
+        _, pl = extrair_campos(p.carregar(alvo)[0])
+        ks = [k for k, _ in pl]
+        if "dados_formulario.fill-logradouro" in ks:
+            j = ks.index("dados_formulario.fill-logradouro")
+            log("Caso de teste, campos preenchidos nos 40 seguintes ao logradouro: " + ", ".join(
+                f"{k.split('.')[-1]}={str(v)[:3]}" for k, v in pl[j + 1:j + 41] if str(v).strip()))
     chaves = [k for k, _ in plano]
     if "dados_formulario.fill-logradouro" in chaves:
         i = chaves.index("dados_formulario.fill-logradouro")
