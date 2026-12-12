@@ -381,6 +381,8 @@ def diagnostico(p):
             if k.startswith("dados_formulario") and re.fullmatch(r"(?i)s/?n", str(v).strip()):
                 sn[k.split(".")[-1]] += 1
     log("Campos do formulário com valor numérico curto (nome:quantas notificações): " + ", ".join(f"{k}:{n}" for k, n in freq.most_common(25)))
+    nomeados = sorted({k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and not re.fullmatch(r"input_\d+", k.split(".")[-1])})
+    log("Campos nomeados do formulário (sem os input_N): " + ", ".join(nomeados))
     log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
     log("Campo logo após o logradouro em outras notificações (nome e formato): " + "; ".join(formas))
     chaves = [k for k, _ in plano]
