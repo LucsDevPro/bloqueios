@@ -370,7 +370,7 @@ def diagnostico(p):
         except Exception:
             pass
     freq, sn = Counter(), Counter()
-    for it in itens[:25]:
+    for it in itens[:15]:
         try:
             _, pl = extrair_campos(p.carregar(it)[0])
         except Exception:
@@ -383,6 +383,8 @@ def diagnostico(p):
     log("Campos do formulário com valor numérico curto (nome:quantas notificações): " + ", ".join(f"{k}:{n}" for k, n in freq.most_common(25)))
     nomeados = sorted({k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and not re.fullmatch(r"input_\d+", k.split(".")[-1])})
     log("Campos nomeados do formulário (sem os input_N): " + ", ".join(nomeados))
+    log("Campos input_70 em diante com valor numérico curto: " + ", ".join(
+        f"{k}:{n}" for k, n in sorted(freq.items()) if k.startswith("input_") and int(k[6:]) >= 70))
     log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
     log("Campo logo após o logradouro em outras notificações (nome e formato): " + "; ".join(formas))
     chaves = [k for k, _ in plano]
