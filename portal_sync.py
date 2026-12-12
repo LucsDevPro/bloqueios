@@ -288,7 +288,7 @@ def mostrar_codigo_da_pagina(p):
             textos.append((src.split("?")[0].split("/")[-1], p.get(urljoin(cfg.PORTAL_URL, src)).text))
         except requests.RequestException:
             pass
-    rx = re.compile(r"acao=|acao[\"']?\s*:|fetch\(|X-CSRF|csrf|method\s*:|credentials|data-act|JSON\.stringify", re.I)
+    rx = re.compile(r"\b(API|PF_ENDPOINT|ENDPOINT|BASE_URL)\b\s*=|acao=|acao[\"']?\s*:|fetch\(|X-CSRF|csrf|method\s*:|credentials|data-act|JSON\.stringify", re.I)
     for nome, t in textos:
         if nome == "página":                       # na página, só dentro de <script>
             t = "\n".join(re.findall(r"<script(?![^>]+src)[^>]*>(.*?)</script>", t, re.S | re.I))
