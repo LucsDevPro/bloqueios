@@ -224,9 +224,22 @@ def achar_campo(plano, campo):
     return "", ""
 
 
+def numero_apos_logradouro(plano):
+    """Número da residência: no formulário o campo logo depois do logradouro (input_N, sem nome)."""
+    chaves = [k for k, _ in plano]
+    if "dados_formulario.fill-logradouro" not in chaves:
+        return "", ""
+    k, v = plano[chaves.index("dados_formulario.fill-logradouro") + 1]
+    v = str(v).strip()
+    return (k, v) if re.fullmatch(r"[0-9A-Za-z/\-]{1,8}", v) else ("", "")
+
+
 def extrair_campos(dados):
     plano = list(achatar(dados.get("dados", dados)))
-    return {c: achar_campo(plano, c) for c in CAMPOS_JSON}, plano
+    campos = {c: achar_campo(plano, c) for c in CAMPOS_JSON}
+    if not campos["numero"][0]:
+        campos["numero"] = numero_apos_logradouro(plano)
+    return campos, plano
 
 
 def data_de(valor):
@@ -346,6 +359,17 @@ def diagnostico(p):
         if k.split(".")[-1] in ("fill-campo2-agravo", "fill-zona", "status")))
     log("Campos do formulário que parecem endereço (só nomes): " + ", ".join(
         k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and re.search(r"num|dist|compl|ref|cep|bairro|logr|zona|resid|end", k, re.I)))
+    formas = []
+    for it in itens[1:9]:
+        try:
+            _, pl = extrair_campos(p.carregar(it)[0])
+            ks = [k for k, _ in pl]
+            if "dados_formulario.fill-logradouro" in ks:
+                j = ks.index("dados_formulario.fill-logradouro")
+                formas.append(f"{ks[j + 1].split('.')[-1]}='{forma_v(pl[j + 1][1])}'")
+        except Exception:
+            pass
+    log("Campo logo após o logradouro em outras notificações (nome e formato): " + "; ".join(formas))
     chaves = [k for k, _ in plano]
     if "dados_formulario.fill-logradouro" in chaves:
         i = chaves.index("dados_formulario.fill-logradouro")
