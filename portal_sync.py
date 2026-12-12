@@ -277,6 +277,27 @@ def montar_registro(item, campos):
 
 
 # ---------- modos ----------
+def mostrar_codigo_da_pagina(p):
+    """Imprime só linhas de CÓDIGO (fetch, acao=, cabeçalhos) da página e dos scripts dela, para achar a chamada real."""
+    textos = [("página", p.html)]
+    for src in sorted(set(re.findall(r"""<script[^>]+src=["']([^"']+)["']""", p.html, re.I)))[:12]:
+        if src.startswith(("http", "//")) and "smsapp" not in src:
+            continue
+        try:
+            textos.append((src.split("?")[0].split("/")[-1], p.get(urljoin(cfg.PORTAL_URL, src)).text))
+        except requests.RequestException:
+            pass
+    rx = re.compile(r"acao=|acao[\"']?\s*:|fetch\(|X-CSRF|csrf|method\s*:|credentials|data-act|JSON\.stringify", re.I)
+    for nome, t in textos:
+        if nome == "página":                       # na página, só dentro de <script>
+            t = "\n".join(re.findall(r"<script(?![^>]+src)[^>]*>(.*?)</script>", t, re.S | re.I))
+        linhas = [l.strip()[:170] for l in t.splitlines() if rx.search(l) and len(l) < 400]
+        if linhas:
+            log(f"-- código em {nome} ({len(linhas)} linhas relevantes):")
+            for l in linhas[:30]:
+                log("   " + l)
+
+
 def diagnostico(p):
     log("== DIAGNÓSTICO (sem dados de pacientes) ==")
     itens = p.listar()
@@ -288,7 +309,15 @@ def diagnostico(p):
     log("CSRF para a chamada AJAX: " + (f"encontrado ({onde})" if onde else "não encontrado na página (pode não ser exigido)"))
     if not itens:
         return
-    dados, como = p.carregar(itens[0])
+    mostrar_codigo_da_pagina(p)
+    try:
+        dados, como = p.carregar(itens[0])
+    except Exception as e:
+        log(f"Falha ao abrir a notificação: {erro_curto(e)}")
+        r = p.get(cfg.PORTAL_URL, params={"acao": "carregar", "id": itens[0]["num"]}, headers=p.cabecalhos_xhr())
+        log(f"Resposta crua (só o formato): HTTP {r.status_code}, tipo {r.headers.get('content-type', '?')}, "
+            f"{len(r.content)} bytes, começa com '{r.text[:1] if r.text else ''}'")
+        return
     log(f"Notificação aberta com sucesso pelo identificador: {como}")
     campos, plano = extrair_campos(dados)
     log("Campos da notificação (só nomes e tipos): " + ", ".join(f"{c}:{type(v).__name__}" for c, v in plano)[:6000])
