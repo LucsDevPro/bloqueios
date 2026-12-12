@@ -1,22 +1,24 @@
-"""Coleta as notificações novas na Central de Notificações (notificacoes.php) e envia os PDFs ao Drive.
+"""Lê a Central de Notificações (notificacoes.php) e acrescenta os casos novos em docs/notificacoes.json.
 
-Só usa a página notificacoes.php com a conta autorizada. Não acessa admin.php nem nada administrativo.
-Os logs não trazem nome, CPF, CNS, telefone, endereço ou dado clínico: só contagens e a forma das respostas.
-Variáveis: PORTAL_URL, PORTAL_USERNAME, PORTAL_PASSWORD (Secrets), PORTAL_MODO (diagnostico|baseline|sincronizar).
+Sem baixar PDF e sem Drive: usa a lista da página e a notificação aberta ("Ver", ?acao=carregar), com a conta
+autorizada. Só notificacoes.php; nunca admin.php. Os logs não trazem nome, CPF, CNS, telefone, endereço ou
+dado clínico: só contagens e nomes de campos (os logs do Actions de um repositório público são públicos).
+Variáveis: PORTAL_URL, PORTAL_USERNAME, PORTAL_PASSWORD (Secrets); PORTAL_MODO = diagnostico | sincronizar.
 """
+import hashlib
+import html as htmllib
 import json
-import os
 import re
 import sys
 import time
-import unicodedata
+from collections import Counter
+from datetime import date
 from urllib.parse import urljoin
 
 import requests
 
 import portal_config as cfg
 
-UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 PADROES_CSRF = [
     ("meta", re.compile(r"""<meta[^>]+name=["']csrf[-_]?token["'][^>]+content=["']([^"']+)["']""", re.I)),
     ("meta2", re.compile(r"""<meta[^>]+content=["']([^"']+)["'][^>]+name=["']csrf[-_]?token["']""", re.I)),
@@ -34,14 +36,14 @@ def log(msg):
     print(msg, flush=True)
 
 
-def curto(i):
-    return str(i)[:8]
+def erro_curto(e):
+    st = getattr(getattr(e, "response", None), "status_code", "")
+    return type(e).__name__ + (f" HTTP {st}" if st else f": {str(e)[:140]}")
 
 
 def cpf_formatos(cpf):
-    """Tenta como digitado e, se for só número, também com a máscara 000.000.000-00 (o login.js aplica máscara)."""
-    f = [cpf]
     d = re.sub(r"\D", "", cpf)
+    f = [cpf]
     if len(d) == 11:
         mascarado = f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}"
         f = [mascarado, d] if cpf == d else [cpf, mascarado]
@@ -52,9 +54,9 @@ def tem_form_login(html):
     return 'name="senha_login"' in html or "name='senha_login'" in html
 
 
-def extrair_csrf(html, ordem=None):
+def extrair_csrf(html, so=None):
     for nome, rx in PADROES_CSRF:
-        if ordem and nome not in ordem:
+        if so and nome not in so:
             continue
         m = rx.search(html)
         if m:
@@ -62,12 +64,44 @@ def extrair_csrf(html, ordem=None):
     return None, None
 
 
+# ---------- lista (HTML) ----------
+def _g(rx, bloco, grupo=1):
+    m = re.search(rx, bloco, re.S)
+    return htmllib.unescape(m.group(grupo)).strip() if m else ""
+
+
+def parse_lista(html):
+    """Uma notificação por <tr id="notif-row-N">. Devolve dicts com o que a lista mostra."""
+    itens = []
+    partes = re.split(r'<tr id="notif-row-(\d+)"', html)
+    for i in range(1, len(partes), 2):
+        bloco = partes[i + 1].split("</tr>")[0]
+        d, mes, ano = (_g(r'class="t-forte">(\d\d)/(\d\d)/(\d{4})', bloco, g) for g in (1, 2, 3))
+        itens.append({
+            "num": partes[i],
+            "uuid": _g(r'data-uuid="([0-9a-f-]{36})"', bloco).lower(),
+            "agravo": _g(r'data-agravo="([^"]+)"', bloco),
+            "data": f"{ano}-{mes}-{d}" if ano else "",
+            "se": _g(r'class="se-tag">\s*SE\s*(\d+)', bloco),
+            "paciente": _g(r'class="c-paciente">.*?title="([^"]*)"', bloco),
+            "unidade": _g(r'class="unidade-nome" title="([^"]*)"', bloco),
+            "situacao": _g(r'class="s-badge-txt">([^<]*)<', bloco),
+        })
+    return itens
+
+
+def proxima_pagina(html):
+    m = re.search(r'<a[^>]+href="([^"]+)"[^>]*rel="next"', html) or re.search(r'rel="next"[^>]*href="([^"]+)"', html)
+    return htmllib.unescape(m.group(1)) if m else ""
+
+
+# ---------- sessão ----------
 class Portal:
     def __init__(self):
         self.s = requests.Session()
         self.s.headers["User-Agent"] = "painel-sinan/1.0 (vigilancia epidemiologica)"
-        self.csrf_xhr = None
         self.html = ""
+        self.csrf_xhr = None
 
     def get(self, url, **kw):
         kw.setdefault("timeout", cfg.TIMEOUT)
@@ -78,27 +112,25 @@ class Portal:
     def login(self):
         if not (cfg.USUARIO and cfg.SENHA):
             raise Falha("PORTAL_USERNAME/PORTAL_PASSWORD não configurados.")
-        for tentativa, usuario in enumerate(cpf_formatos(cfg.USUARIO), 1):
+        for n, usuario in enumerate(cpf_formatos(cfg.USUARIO), 1):
             self.s.cookies.clear()
             r = self.get(cfg.PORTAL_URL)
             r.raise_for_status()
             token, _ = extrair_csrf(r.text, {"input", "input2"})
             if not token:
                 if not tem_form_login(r.text):
-                    self.html = r.text          # já entrou (sessão aberta sem login)
+                    self.html = r.text
                     return
                 raise Falha("Token CSRF do formulário de login não encontrado.")
             p = self.s.post(cfg.PORTAL_URL, data={"csrf_token": token, "cpf_login": usuario,
-                                                  "senha_login": cfg.SENHA},
-                            timeout=cfg.TIMEOUT, allow_redirects=True)
+                                                  "senha_login": cfg.SENHA}, timeout=cfg.TIMEOUT)
             p.raise_for_status()
-            # HTTP 200 não prova nada: abre a página de novo e confere que o formulário de login sumiu.
-            conf = self.get(cfg.PORTAL_URL)
+            conf = self.get(cfg.PORTAL_URL)           # HTTP 200 não prova login: o formulário tem que ter sumido
             if conf.ok and not tem_form_login(conf.text):
                 self.html = conf.text
-                log(f"Login: ok (tentativa {tentativa}).")
+                log(f"Login: ok (tentativa {n}).")
                 return
-            log(f"Login: recusado na tentativa {tentativa}.")
+            log(f"Login: recusado na tentativa {n}.")
         raise Falha("Login não confirmado (usuário/senha inválidos ou formulário diferente do esperado).")
 
     def cabecalhos_xhr(self):
@@ -109,165 +141,215 @@ class Portal:
             h["X-CSRF-Token"] = self.csrf_xhr
         return h
 
-    def listar_ids(self):
-        textos = [self.html]
-        if cfg.ROTA_LISTA:
-            r = self.get(urljoin(cfg.PORTAL_URL, cfg.ROTA_LISTA), headers=self.cabecalhos_xhr())
+    def listar(self):
+        itens, url, params, vistos = [], cfg.PORTAL_URL, {"agravo": cfg.AGRAVO, "pp": cfg.POR_PAGINA}, set()
+        for _ in range(30):
+            r = self.get(url, params=params)
             r.raise_for_status()
-            textos = [r.text]
-        ids = []
-        for t in textos:
-            ids += UUID.findall(t)
-        return list(dict.fromkeys(i.lower() for i in ids))
+            if tem_form_login(r.text):
+                raise Falha("Sessão perdida ao listar.")
+            novos = [it for it in parse_lista(r.text) if it["num"] not in vistos]
+            for it in novos:
+                vistos.add(it["num"])
+                itens.append(it)
+            if not novos:
+                break
+            nxt = proxima_pagina(r.text)
+            if not nxt:
+                break
+            url, params = urljoin(r.url, nxt), None
+        return itens
 
-    def carregar(self, nid):
-        r = self.get(cfg.PORTAL_URL, params={"acao": "carregar", "id": nid}, headers=self.cabecalhos_xhr())
-        r.raise_for_status()
-        try:
-            return r.json()
-        except ValueError:
-            raise Falha("Resposta de 'carregar' não é JSON (sessão expirou?).")
-
-    def baixar_pdf(self, nid, agravo):
-        params = {"id": nid, "agravo": agravo}
-        if cfg.PARAMETRO_VER:
-            params["ver"] = cfg.PARAMETRO_VER
-        r = self.get(urljoin(cfg.PORTAL_URL, cfg.ROTA_PDF), params=params)
-        r.raise_for_status()
-        return r
-
-
-def slug(txt):
-    t = unicodedata.normalize("NFD", str(txt))
-    t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
-    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
-
-
-def achar_agravo(dados):
-    """Procura o agravo na resposta (chaves com 'agravo'); prefere o que for 'slug'."""
-    achados = []
-
-    def andar(o, caminho=""):
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if "agravo" in k.lower() and isinstance(v, str) and v.strip():
-                    achados.append((k.lower(), v.strip()))
-                andar(v, caminho + "/" + k)
-        elif isinstance(o, list):
-            for v in o[:5]:
-                andar(v, caminho)
-    andar(dados)
-    for k, v in achados:
-        if "slug" in k:
-            return v
-    return slug(achados[0][1]) if achados else ""
-
-
-def forma(o, nivel=0):
-    """Estrutura sem valores: só nomes de chaves e tipos (seguro para o log público)."""
-    if nivel > 3:
-        return "…"
-    if isinstance(o, dict):
-        return {k: forma(v, nivel + 1) for k, v in list(o.items())[:40]}
-    if isinstance(o, list):
-        return [forma(o[0], nivel + 1)] if o else []
-    return type(o).__name__
-
-
-def diagnostico(p):
-    log("== DIAGNÓSTICO (sem dados de pacientes) ==")
-    _, quem = extrair_csrf(p.html, {"meta", "meta2", "js"})
-    log(f"CSRF para chamadas AJAX: {'encontrado em ' + quem if quem else 'NÃO encontrado'}")
-    srcs = sorted(set(re.findall(r"""<script[^>]+src=["']([^"']+)["']""", p.html, re.I)))
-    log("Scripts da página: " + ", ".join(srcs[:15]))
-    acoes = sorted(set(re.findall(r"""[?&]acao=([A-Za-z_]+)""", p.html)))
-    log("Ações (acao=) citadas no HTML/JS da página: " + (", ".join(acoes) or "nenhuma"))
-    fetches = sorted(set(m.strip()[:110] for m in re.findall(r"""fetch\(([^)]{0,110})""", p.html)))
-    log("Chamadas fetch( no HTML/JS: " + (" | ".join(fetches[:12]) or "nenhuma"))
-    ids = p.listar_ids()
-    log(f"IDs (UUID) encontrados na página/lista: {len(ids)}")
-    if not ids:
-        log("Nenhum ID no HTML: a lista deve vir por AJAX. Use as ações acima para definir PORTAL_ROTA_LISTA.")
-        return
-    dados = p.carregar(ids[0])
-    log("Forma da resposta de carregar: " + json.dumps(forma(dados), ensure_ascii=False))
-    agr = achar_agravo(dados)
-    log(f"Agravo identificado: {'sim (' + agr + ')' if agr else 'NÃO'}")
-    if agr:
-        r = p.baixar_pdf(ids[0], agr)
-        log(f"PDF de teste: HTTP {r.status_code}, tipo {r.headers.get('content-type', '?')}, "
-            f"{len(r.content)} bytes, começa com %PDF: {r.content[:5] == b'%PDF-'} (não foi salvo)")
-
-
-def sincronizar(p, baseline=False):
-    from drive_util import (agora, enviar_pdf, gravar_controle, ler_controle, servico_escrita)
-    drive = servico_escrita()
-    controle, ctrl_id = ler_controle(drive, cfg.PASTA_DRIVE, cfg.NOME_CONTROLE)
-    registro = controle["notificacoes"]
-    ids = p.listar_ids()
-    if not ids:
-        raise Falha("Nenhuma notificação encontrada na página/lista (formato diferente do esperado: rode o diagnóstico).")
-    novas = [i for i in ids if registro.get(i, {}).get("status_envio") not in ("ok", "baseline")]
-    stats = {"encontradas": len(ids), "novas": len(novas), "baixados": 0, "enviados": 0,
-             "ignorados": len(ids) - len(novas), "erros": 0}
-    try:
-        for nid in novas[:200]:
-            reg = registro.setdefault(nid, {"id": nid, "identificada_em": agora(), "pdf": "", "drive_id": "",
-                                            "status_download": "pendente", "status_envio": "pendente",
-                                            "ultima_tentativa": "", "erro": ""})
-            reg["ultima_tentativa"] = agora()
-            if baseline:
-                reg["status_envio"] = reg["status_download"] = "baseline"
+    def carregar(self, item):
+        """Abre a notificação. Tenta pelo número da lista e, se não servir, pelo UUID."""
+        ultimo = None
+        for ident in (item["num"], item["uuid"]):
+            if not ident:
                 continue
             try:
-                agravo = achar_agravo(p.carregar(nid))
-                if not agravo:
-                    raise Falha("agravo não identificado")
-                r = p.baixar_pdf(nid, agravo)
-                if r.content[:5] != b"%PDF-" or len(r.content) < 1500:
-                    raise Falha(f"resposta não é um PDF válido (tipo {r.headers.get('content-type', '?')})")
-                reg["status_download"] = "ok"
-                stats["baixados"] += 1
-                nome = f"{cfg.PREFIXO_ARQUIVO}{nid}.pdf"
-                drive_id, criado = enviar_pdf(drive, cfg.PASTA_DRIVE, nome, r.content)
-                reg.update(pdf=nome, drive_id=drive_id, status_envio="ok", erro="")
-                stats["enviados"] += 1 if criado else 0
-                stats["ignorados"] += 0 if criado else 1
-            except Exception as e:                      # uma falha não derruba as outras notificações
-                stats["erros"] += 1
-                status = getattr(getattr(e, "response", None), "status_code", "")
-                reg["erro"] = f"{type(e).__name__}" + (f" HTTP {status}" if status else f": {str(e)[:120]}")
-                if reg["status_envio"] != "ok":
-                    reg["status_envio"] = "erro"
-                log(f"Erro na notificação {curto(nid)}…: {reg['erro']}")
-    finally:
-        gravar_controle(drive, cfg.PASTA_DRIVE, cfg.NOME_CONTROLE, controle, ctrl_id)
-    return stats
+                r = self.get(cfg.PORTAL_URL, params={"acao": "carregar", "id": ident}, headers=self.cabecalhos_xhr())
+                r.raise_for_status()
+                dados = r.json()
+                if isinstance(dados, dict) and (dados.get("dados") or dados.get("notificacao")):
+                    return dados, ("número" if ident == item["num"] else "uuid")
+                ultimo = Falha("resposta sem dados.notificacao")
+            except (requests.RequestException, ValueError) as e:
+                ultimo = e
+        raise ultimo or Falha("sem identificador")
+
+
+# ---------- extração dos campos da notificação aberta ----------
+def achatar(o, caminho=""):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from achatar(v, f"{caminho}.{k}" if caminho else k)
+    elif isinstance(o, list):
+        for n, v in enumerate(o[:3]):
+            yield from achatar(v, f"{caminho}[{n}]")
+    else:
+        yield caminho, o
+
+
+def _chave(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(t))
+    return "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+
+
+EXCLUIR = re.compile(r"unidade|estab|profission|notificador|(^|[._])ip([._]|$)|usuario|medico|laborat|cnes|hospital|email|telefone|fone|(^|[._])mae|responsavel|acompanhante", re.I)
+# Padrões (em ordem de preferência) aplicados ao ÚLTIMO trecho do nome do campo. Ajuste aqui depois do diagnóstico.
+CAMPOS_JSON = {
+    "logradouro": [r"^(logradouro|rua|endereco|end|logradouro_res(idencia)?|endereco_res(idencia)?)$", r"logradouro", r"^rua"],
+    "numero": [r"^(numero|num|nro|nr|numero_res(idencia)?|num_res(idencia)?|n_res)$", r"^num"],
+    "bairro": [r"^bairro(_res(idencia)?)?$", r"bairro"],
+    "distrito": [r"^distrito(_res(idencia)?)?$", r"distrito"],
+    "zona": [r"^zona(_res(idencia)?)?$", r"zona"],
+    "nascimento": [r"^(dt_?nasc(imento)?|data_?nasc(imento)?|nascimento)$", r"nasc"],
+    "idade": [r"^idade$", r"^idade"],
+    "classificacao": [r"(doenca|agravo_?esp|cid|classif|diagn)"],
+}
+
+
+def achar_campo(plano, campo):
+    """Devolve (caminho, valor) do primeiro campo cujo nome bate com os padrões e não é de unidade/profissional."""
+    for padrao in CAMPOS_JSON[campo]:
+        rx = re.compile(padrao, re.I)
+        for caminho, v in plano:
+            if EXCLUIR.search(caminho) or v in (None, "", [], {}):
+                continue
+            ultimo = _chave(re.split(r"[.\[]", caminho.replace("]", ""))[-1] if "." in caminho else caminho)
+            if rx.search(ultimo):
+                return caminho, v
+    return "", ""
+
+
+def extrair_campos(dados):
+    plano = list(achatar(dados.get("dados", dados)))
+    return {c: achar_campo(plano, c) for c in CAMPOS_JSON}, plano
+
+
+def data_de(valor):
+    m = re.search(r"(\d{4})-(\d\d)-(\d\d)", str(valor)) or None
+    if m:
+        return date(int(m[1]), int(m[2]), int(m[3]))
+    m = re.search(r"(\d\d)/(\d\d)/(\d{4})", str(valor))
+    return date(int(m[3]), int(m[2]), int(m[1])) if m else None
+
+
+def montar_registro(item, campos):
+    import processar as p
+    val = lambda c: str(campos[c][1]).strip()
+    bairro = p.formatar_bairro(p.limpar_campo(val("bairro")))
+    distrito = p.formatar_bairro(p.limpar_campo(val("distrito")))
+    if distrito and (not bairro or bairro.lower() == "rural"):
+        bairro = distrito
+    logradouro = p.titulo_br(p.limpar_campo(val("logradouro")))
+    numero = val("numero").strip()
+    if numero.upper() in ("SN", "S N", "S/N") or numero.strip("0") == "":
+        numero = "S/N"
+    unidade = p.simplificar_unidade(item["unidade"])
+    chave = p._chave_bairro(" ".join([bairro, logradouro, unidade, val("zona")]))
+    zona = "Rural" if (any(l in chave for l in p.LUGARES_RURAIS) or _chave(val("zona")) in ("2", "rural")) else "Urbana"
+    class_txt = _chave(val("classificacao"))
+    doenca = "Chikungunya" if "chikungunya" in class_txt else "Dengue" if "dengue" in class_txt else "REVISAR"
+    nasc = data_de(val("nascimento"))
+    dt = date.fromisoformat(item["data"]) if item["data"] else None
+    if nasc and dt:
+        anos = p.idade_anos(nasc, item["data"])
+    else:
+        m = re.search(r"\d+", val("idade"))
+        anos = int(m.group()) if m else None
+    sem = p.semana_epi(item["data"])
+    pend = [n for n, ok in [("logradouro", logradouro), ("bairro", bairro), ("dengue/chikungunya", doenca != "REVISAR"),
+                            ("idade", anos is not None), ("unidade de saúde", unidade)] if not ok]
+    return {
+        "id": hashlib.sha256(("portal:" + item["uuid"]).encode()).hexdigest()[:16],
+        "origem": "portal",
+        "nome_exibicao": p.abreviar_nome(item["paciente"]),
+        "bairro": bairro, "logradouro": logradouro, "numero": numero, "zona": zona,
+        "endereco": " ".join(x for x in [logradouro, numero, bairro] if x),
+        "unidade": unidade, "doenca": doenca, "faixa_etaria": p.faixa_etaria(anos),
+        "data_notificacao": item["data"],
+        "ano_epi": sem["ano"] if sem else None,
+        "semana_epi": int(item["se"]) if item["se"].isdigit() else (sem["semana"] if sem else None),
+        "revisar": bool(pend), "pendencias": pend,
+    }
+
+
+# ---------- modos ----------
+def diagnostico(p):
+    log("== DIAGNÓSTICO (sem dados de pacientes) ==")
+    itens = p.listar()
+    log(f"Notificações na lista (todas as páginas, agravo {cfg.AGRAVO}): {len(itens)}")
+    log("Por situação: " + json.dumps(dict(Counter(i["situacao"] for i in itens)), ensure_ascii=False))
+    log(f"Com UUID: {sum(bool(i['uuid']) for i in itens)}; com data: {sum(bool(i['data']) for i in itens)}; "
+        f"com nome: {sum(bool(i['paciente']) for i in itens)}; com unidade: {sum(bool(i['unidade']) for i in itens)}")
+    _, onde = extrair_csrf(p.html, {"meta", "meta2", "js"})
+    log("CSRF para a chamada AJAX: " + (f"encontrado ({onde})" if onde else "não encontrado na página (pode não ser exigido)"))
+    if not itens:
+        return
+    dados, como = p.carregar(itens[0])
+    log(f"Notificação aberta com sucesso pelo identificador: {como}")
+    campos, plano = extrair_campos(dados)
+    log("Campos da notificação (só nomes e tipos): " + ", ".join(f"{c}:{type(v).__name__}" for c, v in plano)[:6000])
+    for nome, (caminho, valor) in campos.items():
+        log(f"  {nome}: " + (f"campo '{caminho}' preenchido ({len(str(valor))} caracteres)" if caminho else "NÃO encontrado"))
+
+
+def sincronizar(p):
+    caminho = __import__("pathlib").Path(__file__).parent / "docs" / "notificacoes.json"
+    registros = json.loads(caminho.read_text(encoding="utf-8")) if caminho.exists() else []
+    por_id = {r["id"]: r for r in registros}
+    ja_tem = {(r.get("nome_exibicao"), r.get("data_notificacao")) for r in registros if r.get("origem") != "portal"}
+    import processar as proc
+    itens = [i for i in p.listar() if i["uuid"] and not any(s in i["situacao"].lower() for s in cfg.SITUACOES_IGNORAR)]
+    log(f"Notificações no portal: {len(itens)}")
+    st = {"novas": 0, "ja_pdf": 0, "ja_tinha": 0, "erros": 0, "incompletas": 0}
+    fila = []
+    for it in itens:
+        rid = hashlib.sha256(("portal:" + it["uuid"]).encode()).hexdigest()[:16]
+        if (proc.abreviar_nome(it["paciente"]), it["data"]) in ja_tem:
+            st["ja_pdf"] += 1                         # já veio de um PDF do Drive
+        elif rid in por_id and not (por_id[rid].get("revisar") and "logradouro" in por_id[rid].get("pendencias", [])):
+            st["ja_tinha"] += 1
+        else:
+            fila.append((it, rid))
+    for it, rid in fila[:cfg.MAX_NOVAS]:
+        try:
+            dados, _ = p.carregar(it)
+            campos, _ = extrair_campos(dados)
+            reg = montar_registro(it, campos)
+            novo = rid not in por_id
+            por_id[rid] = reg
+            st["novas" if novo else "ja_tinha"] += 1
+            st["incompletas"] += 1 if reg["revisar"] else 0
+        except Exception as e:                        # uma falha não derruba as outras
+            st["erros"] += 1
+            log(f"Erro ao abrir uma notificação: {erro_curto(e)}")
+    manter = [r for r in registros if r["id"] not in por_id]
+    caminho.write_text(json.dumps(manter + list(por_id.values()), ensure_ascii=False, indent=2), encoding="utf-8")
+    return st, len(itens)
 
 
 def main():
-    modo = cfg.MODO
-    log(f"Coleta no portal (modo: {modo}).")
+    log(f"Coleta no portal (modo: {cfg.MODO}).")
     p = Portal()
     try:
         p.login()
-        if modo == "diagnostico":
+        if cfg.MODO == "diagnostico":
             diagnostico(p)
             return 0
-        s = sincronizar(p, baseline=(modo == "baseline"))
+        st, total = sincronizar(p)
     except (Falha, requests.RequestException) as e:
-        st = getattr(getattr(e, "response", None), "status_code", "")
-        log(f"::error::Coleta interrompida: {type(e).__name__}" + (f" HTTP {st}" if st else f": {str(e)[:160]}"))
+        log(f"::error::Coleta interrompida: {erro_curto(e)}")
         return 1
     log("\nEXECUÇÃO CONCLUÍDA\n"
-        f"Notificações encontradas: {s['encontradas']}\nNovas notificações: {s['novas']}\n"
-        f"PDFs baixados: {s['baixados']}\nPDFs enviados: {s['enviados']}\n"
-        f"Duplicados ignorados: {s['ignorados']}\nErros: {s['erros']}")
-    if s["erros"]:
-        log(f"::warning::{s['erros']} notificação(ões) com erro; serão tentadas de novo na próxima execução.")
-        if s["erros"] >= s["novas"] and s["novas"] and modo != "baseline":
-            return 1          # nada deu certo: não segue como se a coleta tivesse funcionado
-    return 0
+        f"Notificações encontradas: {total}\nNovas notificações: {st['novas']}\n"
+        f"Já existentes (portal): {st['ja_tinha']}\nJá existentes (PDF do Drive): {st['ja_pdf']}\n"
+        f"Com campos a conferir: {st['incompletas']}\nErros: {st['erros']}")
+    if st["erros"]:
+        log(f"::warning::{st['erros']} notificação(ões) com erro; serão tentadas de novo na próxima execução.")
+    return 1 if st["erros"] and not st["novas"] and not st["ja_tinha"] else 0
 
 
 if __name__ == "__main__":

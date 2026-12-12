@@ -57,18 +57,21 @@ Configuração única:
 
 ## Coleta automática no portal (portal_sync.py)
 
-Fluxo diário: `portal_sync.py` → `drive_sync.py` → `processar.py`. Usa só `notificacoes.php` com a conta autorizada (nada de `admin.php`).
-O passo só roda quando o Secret `PORTAL_USERNAME` existe; sem ele o painel continua funcionando como antes.
+Lê a Central de Notificações (`notificacoes.php`, só essa página, com a conta autorizada) e acrescenta os casos novos em
+`docs/notificacoes.json`. **Não baixa PDF e não usa o Drive**: pega a lista (data, semana, paciente, unidade) e abre cada
+notificação nova (o "Ver" do portal) para ler o endereço, o nascimento e a classificação. O CNS e o nome completo não são publicados.
 
-**Secrets:** `PORTAL_URL` (opcional), `PORTAL_USERNAME` (CPF), `PORTAL_PASSWORD`, mais UMA forma de gravar no Drive:
-- `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` (sua conta; funciona em "Meu Drive"; gere com `scripts/gerar_token_drive.py`), ou
-- `GDRIVE_SA_KEY` com permissão de Editor, só se a pasta estiver em um **Drive Compartilhado** (conta de serviço não tem espaço próprio em "Meu Drive").
+Fluxo diário: `drive_sync.py` → `processar.py` (fichas em PDF do Drive, como antes) → `portal_sync.py` (casos do portal).
+O passo só roda quando o Secret `PORTAL_USERNAME` existe. Casos do portal têm `origem: "portal"`, ficam preservados entre as
+execuções e são descartados se o mesmo paciente e dia chegarem depois por PDF (vale o PDF).
 
-**Primeira vez (nesta ordem), em Actions > Atualizar painel > Run workflow > modo:**
-1. `diagnostico`: entra no portal e imprime só a estrutura (sem dados de pacientes). Serve para confirmar o login, o formato da lista e a rota do PDF.
-2. `baseline`: se o Drive já tem as fichas colocadas à mão, marca o que existe no portal como visto, sem baixar (evita fichas duplicadas).
-3. `sincronizar`: baixa as novas, envia ao Drive como `NOTIFICACAO_<id>.pdf` e segue para o OCR. É o modo do agendamento diário.
+**Secrets:** `PORTAL_USERNAME` (CPF), `PORTAL_PASSWORD` e, se quiser, `PORTAL_URL`.
 
-**Controle de duplicidade:** `_controle_portal.json`, guardado na própria pasta do Drive (privado). Guarda id, data, nome do PDF, id no Drive, status de download e envio, última tentativa e erro. Antes de enviar, o Drive também é consultado pelo nome do arquivo, então repetir a execução não duplica nada.
+**Primeira vez, em Actions > Atualizar painel > Run workflow > modo:**
+1. `diagnostico`: entra no portal e imprime só a forma dos dados (contagens e nomes de campos, sem dados de pacientes) e quais campos de endereço foram reconhecidos. Não altera nada.
+2. `sincronizar`: é o modo do agendamento diário.
 
-**Logs:** só contagens (encontradas, novas, baixadas, enviadas, duplicadas, erros). Os logs do Actions de um repositório público são públicos, por isso nada de paciente é impresso.
+Se um campo não for reconhecido, ajuste `CAMPOS_JSON` em `portal_sync.py` com o nome que o diagnóstico mostrou.
+Casos com campo faltando entram com `revisar: true` e são tentados de novo na execução seguinte.
+
+**Logs:** só contagens; os logs do Actions de um repositório público são públicos.

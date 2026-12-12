@@ -457,6 +457,16 @@ def main():
     # JSON alimenta a página HTML. Não publicar em hospedagem pública com dados identificáveis.
     # O nome do arquivo traz o nome completo do paciente: fica fora do JSON público.
     publicos = [{k: v for k, v in r.items() if k != "arquivo"} for r in registros]
+    # Casos coletados direto do portal (portal_sync.py) não têm PDF: ficam preservados.
+    # Se depois chegar um PDF do mesmo paciente e dia, vale o PDF.
+    if JSON_OUT.exists():
+        try:
+            antigos = json.loads(JSON_OUT.read_text(encoding="utf-8"))
+        except ValueError:
+            antigos = []
+        com_pdf = {(r["nome_exibicao"], r["data_notificacao"]) for r in publicos}
+        publicos += [r for r in antigos if r.get("origem") == "portal"
+                     and (r.get("nome_exibicao"), r.get("data_notificacao")) not in com_pdf]
     JSON_OUT.write_text(json.dumps(publicos, ensure_ascii=False, indent=2), encoding="utf-8")
     import csv
     campos = ["nome_exibicao","bairro","logradouro","numero","unidade","faixa_etaria","doenca","data_notificacao","ano_epi","semana_epi","revisar","arquivo"]
