@@ -386,7 +386,7 @@ def diagnostico(p):
     alvo = next((i for i in itens if i["paciente"].upper().startswith("NELSON D")), None)
     if alvo:
         _, pl = extrair_campos(p.carregar(alvo)[0])
-        log("Campos com o número conhecido de um caso de teste: " + ", ".join(k.split(".")[-1] for k, v in pl if str(v).strip() == "1656"))
+        log("Campos com o número conhecido de um caso de teste: " + ", ".join(k.split(".")[-1] for k, v in pl if "1656" in str(v)))
     log("Campos input_70 em diante com valor numérico curto: " + ", ".join(
         f"{k}:{n}" for k, n in sorted(freq.items()) if k.startswith("input_") and int(k[6:]) >= 70))
     log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
