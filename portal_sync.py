@@ -273,6 +273,9 @@ def montar_registro(item, campos):
         bairro = distrito
     logradouro = p.titulo_br(p.limpar_campo(val("logradouro")))
     numero = val("numero").strip()
+    m = re.search(r"[,\s]+(\d{1,6}|s/?n)\s*$", logradouro, re.I)        # número escrito junto da rua: "Rua X, 123"
+    if m and not numero:
+        numero, logradouro = m.group(1), logradouro[:m.start()].rstrip(" ,-")
     if numero.upper() in ("SN", "S N", "S/N") or numero.strip("0") == "":
         numero = "S/N"
     unidade = p.simplificar_unidade(item["unidade"])
@@ -383,10 +386,6 @@ def diagnostico(p):
     log("Campos do formulário com valor numérico curto (nome:quantas notificações): " + ", ".join(f"{k}:{n}" for k, n in freq.most_common(25)))
     nomeados = sorted({k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and not re.fullmatch(r"input_\d+", k.split(".")[-1])})
     log("Campos nomeados do formulário (sem os input_N): " + ", ".join(nomeados))
-    alvo = next((i for i in itens if i["paciente"].upper().startswith("NELSON D")), None)
-    if alvo:
-        _, pl = extrair_campos(p.carregar(alvo)[0])
-        log("Campos com o número conhecido de um caso de teste: " + ", ".join(k.split(".")[-1] for k, v in pl if "1656" in str(v)))
     log("Campos input_70 em diante com valor numérico curto: " + ", ".join(
         f"{k}:{n}" for k, n in sorted(freq.items()) if k.startswith("input_") and int(k[6:]) >= 70))
     log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
