@@ -230,6 +230,17 @@ def extrair_campos(dados):
 
 
 def data_de(valor):
+    s8 = re.fullmatch(r"\s*(\d{8})\s*", str(valor))
+    if s8:                                               # 14111999 (ddmmaaaa) ou 19991114 (aaaammdd)
+        t = s8.group(1)
+        for d, mo, y in ((t[:2], t[2:4], t[4:]), (t[6:], t[4:6], t[:4])):
+            try:
+                x = date(int(y), int(mo), int(d))
+                if 1900 <= x.year <= date.today().year:
+                    return x
+            except ValueError:
+                pass
+        return None
     m = re.search(r"(\d{4})-(\d\d)-(\d\d)", str(valor)) or None
     if m:
         return date(int(m[1]), int(m[2]), int(m[3]))
@@ -254,8 +265,9 @@ def montar_registro(item, campos):
     unidade = p.simplificar_unidade(item["unidade"])
     chave = p._chave_bairro(" ".join([bairro, logradouro, unidade, val("zona")]))
     zona = "Rural" if (any(l in chave for l in p.LUGARES_RURAIS) or _chave(val("zona")) in ("2", "rural")) else "Urbana"
-    class_txt = _chave(val("classificacao"))
-    doenca = "Chikungunya" if "chikungunya" in class_txt else "Dengue" if "dengue" in class_txt else "REVISAR"
+    class_txt = _chave(val("classificacao")).strip()
+    doenca = ("Chikungunya" if "chikungunya" in class_txt or class_txt == "2" else
+              "Dengue" if "dengue" in class_txt or class_txt == "1" else "REVISAR")
     nasc = data_de(val("nascimento"))
     dt = date.fromisoformat(item["data"]) if item["data"] else None
     if nasc and dt:
@@ -334,6 +346,11 @@ def diagnostico(p):
         if k.split(".")[-1] in ("fill-campo2-agravo", "fill-zona", "status")))
     log("Campos do formulário que parecem endereço (só nomes): " + ", ".join(
         k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and re.search(r"num|dist|compl|ref|cep|bairro|logr|zona|resid|end", k, re.I)))
+    chaves = [k for k, _ in plano]
+    if "dados_formulario.fill-logradouro" in chaves:
+        i = chaves.index("dados_formulario.fill-logradouro")
+        log("Campos vizinhos ao logradouro (ordem do formulário, formato): " + "; ".join(
+            f"{k.split('.')[-1]}='{forma_v(v)}'" for k, v in plano[max(0, i - 2):i + 6]))
     for nome, (caminho, valor) in campos.items():
         log(f"  {nome}: " + (f"campo '{caminho}' preenchido ({len(str(valor))} caracteres)" if caminho else "NÃO encontrado"))
 
