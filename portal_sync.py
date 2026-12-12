@@ -369,6 +369,19 @@ def diagnostico(p):
                 formas.append(f"{ks[j + 1].split('.')[-1]}='{forma_v(pl[j + 1][1])}'")
         except Exception:
             pass
+    freq, sn = Counter(), Counter()
+    for it in itens[:25]:
+        try:
+            _, pl = extrair_campos(p.carregar(it)[0])
+        except Exception:
+            continue
+        for k, v in pl:
+            if k.startswith("dados_formulario") and re.fullmatch(r"\d{1,5}", str(v).strip()):
+                freq[k.split(".")[-1]] += 1
+            if k.startswith("dados_formulario") and re.fullmatch(r"(?i)s/?n", str(v).strip()):
+                sn[k.split(".")[-1]] += 1
+    log("Campos do formulário com valor numérico curto (nome:quantas notificações): " + ", ".join(f"{k}:{n}" for k, n in freq.most_common(25)))
+    log("Campos com 'S/N': " + ", ".join(f"{k}:{n}" for k, n in sn.most_common(5)))
     log("Campo logo após o logradouro em outras notificações (nome e formato): " + "; ".join(formas))
     chaves = [k for k, _ in plano]
     if "dados_formulario.fill-logradouro" in chaves:
