@@ -20,6 +20,7 @@ import requests
 import portal_config as cfg
 
 PADROES_CSRF = [
+    ("body", re.compile(r"""data-csrf=["']([^"']+)["']""", re.I)),   # o portal usa <body data-csrf="...">
     ("meta", re.compile(r"""<meta[^>]+name=["']csrf[-_]?token["'][^>]+content=["']([^"']+)["']""", re.I)),
     ("meta2", re.compile(r"""<meta[^>]+content=["']([^"']+)["'][^>]+name=["']csrf[-_]?token["']""", re.I)),
     ("js", re.compile(r"""csrf[_-]?token["']?\s*[:=]\s*["']([A-Za-z0-9+/=_\-]{16,})["']""", re.I)),
@@ -135,7 +136,7 @@ class Portal:
 
     def cabecalhos_xhr(self):
         if self.csrf_xhr is None:
-            self.csrf_xhr = extrair_csrf(self.html, {"meta", "meta2", "js"})[0] or ""
+            self.csrf_xhr = extrair_csrf(self.html, {"body", "meta", "meta2", "js"})[0] or ""
         h = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json"}
         if self.csrf_xhr:
             h["X-CSRF-Token"] = self.csrf_xhr
@@ -305,7 +306,7 @@ def diagnostico(p):
     log("Por situação: " + json.dumps(dict(Counter(i["situacao"] for i in itens)), ensure_ascii=False))
     log(f"Com UUID: {sum(bool(i['uuid']) for i in itens)}; com data: {sum(bool(i['data']) for i in itens)}; "
         f"com nome: {sum(bool(i['paciente']) for i in itens)}; com unidade: {sum(bool(i['unidade']) for i in itens)}")
-    _, onde = extrair_csrf(p.html, {"meta", "meta2", "js"})
+    _, onde = extrair_csrf(p.html, {"body", "meta", "meta2", "js"})
     log("CSRF para a chamada AJAX: " + (f"encontrado ({onde})" if onde else "não encontrado na página (pode não ser exigido)"))
     if not itens:
         return
