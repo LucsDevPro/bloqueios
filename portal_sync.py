@@ -168,7 +168,7 @@ class Portal:
             if not ident:
                 continue
             try:
-                r = self.get(cfg.PORTAL_URL, params={"acao": "carregar", "id": ident}, headers=self.cabecalhos_xhr())
+                r = self.get(urljoin(cfg.PORTAL_URL, cfg.API_NOTIFICACOES), params={"acao": "carregar", "id": ident}, headers=self.cabecalhos_xhr())
                 r.raise_for_status()
                 dados = r.json()
                 if isinstance(dados, dict) and (dados.get("dados") or dados.get("notificacao")):
@@ -315,7 +315,7 @@ def diagnostico(p):
         dados, como = p.carregar(itens[0])
     except Exception as e:
         log(f"Falha ao abrir a notificação: {erro_curto(e)}")
-        r = p.get(cfg.PORTAL_URL, params={"acao": "carregar", "id": itens[0]["num"]}, headers=p.cabecalhos_xhr())
+        r = p.get(urljoin(cfg.PORTAL_URL, cfg.API_NOTIFICACOES), params={"acao": "carregar", "id": itens[0]["num"]}, headers=p.cabecalhos_xhr())
         log(f"Resposta crua (só o formato): HTTP {r.status_code}, tipo {r.headers.get('content-type', '?')}, "
             f"{len(r.content)} bytes, começa com '{r.text[:1] if r.text else ''}'")
         return

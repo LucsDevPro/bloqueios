@@ -14,3 +14,5 @@ MAX_NOVAS = int(os.environ.get("PORTAL_MAX_NOVAS", "100"))
 AGRAVO = "dengue_chikungunya"
 SITUACOES_IGNORAR = ("cancelada", "rascunho")
 TIMEOUT = 40
+# API que a própria página usa ao clicar em "Ver" (var API no JavaScript da página), relativa a notificacoes.php.
+API_NOTIFICACOES = os.environ.get("PORTAL_API") or "../impressos/notificacao/api_notificacoes.php"
