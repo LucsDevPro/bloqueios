@@ -1056,6 +1056,8 @@ function atualizarUrgente() {
 // ---- Mapa dos casos (posição aproximada da rua) ----
 const COR_PONTO = { feito: "#1fa94b", nao: "#8a96ad", ok: "#1567aa", atencao: "#f5b800", atrasado: "#d9304f" };
 const ROT_PONTO = { atrasado: "Atrasado", atencao: "Vence em até 3 dias", ok: "No prazo", feito: "Bloqueio feito", nao: "Não feito" };
+const CENTRO_PP = [-22.536, -55.726];
+let vistaMapa = "urbana", ultimaVistaMapa = "";
 let mapa = null, camadaMapa = null, geocache = null, geoPedido = false;
 const chaveGeo = r => `${semAcento(r.logradouro)}|${semAcento(r.bairro)}`;
 const nivelPonto = r => estadoBloq(r) === "feito" ? "feito" : estadoBloq(r) === "nao" ? "nao" : (nivelPrazo(r) || "ok");
@@ -1076,8 +1078,11 @@ function atualizarMapa() {
   if (box.hidden) return;
   $("mapaConta").textContent = `${com.length} de ${lista.length} no mapa`;
   if (!mapa) {
-    mapa = L.map("mapa", { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([-22.536, -55.726], 13);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(mapa);
+    mapa = L.map("mapa", { scrollWheelZoom: false, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 90, minZoom: 8, maxZoom: 19, attributionControl: true }).setView(CENTRO_PP, 14);
+    // a roda do mouse só dá zoom depois de clicar no mapa (senão atrapalha a rolagem da página)
+    mapa.on("click focus", () => mapa.scrollWheelZoom.enable());
+    mapa.getContainer().addEventListener("mouseleave", () => mapa.scrollWheelZoom.disable());
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(mapa);
     camadaMapa = L.layerGroup().addTo(mapa);
   }
   camadaMapa.clearLayers();
@@ -1109,9 +1114,20 @@ function atualizarMapa() {
     s.append(i, `${ROT_PONTO[nv]} (${contagem[nv]})`);
     $("mapaLeg").append(s);
   });
+  const assinatura = vistaMapa + "|" + com.map(r => r.id).join(",");
   setTimeout(() => {
     mapa.invalidateSize();
-    if (com.length) mapa.fitBounds(L.latLngBounds(com.map(r => { const g = geocache[chaveGeo(r)]; return [g.lat, g.lng]; })), { padding: [30, 30], maxZoom: 16 });
+    if (assinatura === ultimaVistaMapa) return;   // não mexe no zoom do usuário se nada mudou
+    ultimaVistaMapa = assinatura;
+    const foco = vistaMapa === "todos" ? com : com.filter(r => (zonaDe(r) === "Rural") === (vistaMapa === "rural"));
+    const alvo = foco.length ? foco : com;
+    if (!alvo.length) { mapa.setView(CENTRO_PP, 14); return; }
+    const pts = alvo.map(r => { const g = geocache[chaveGeo(r)]; return [g.lat, g.lng]; });
+    if (vistaMapa === "urbana" && foco.length) {
+      // zona urbana: enquadra os casos, mas sem se afastar demais por causa de um ponto solto
+      mapa.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 17 });
+      if (mapa.getZoom() < 13) mapa.setView(CENTRO_PP, 14);
+    } else mapa.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 16 });
   }, 0);
 }
 
@@ -1139,3 +1155,16 @@ function modoCampo(ligar) {
 $("campoBtn").onclick = () => modoCampo(!document.body.classList.contains("campo"));
 $("urgente").onclick = () => modoCampo(true);
 addEventListener("load", () => { if (location.hash === "#campo") { const t = setInterval(() => { if (dados.length) { clearInterval(t); modoCampo(true); } }, 100); setTimeout(() => clearInterval(t), 8000); } });
+
+// Vistas do mapa: urbana (padrão), rural, todos; e ampliar
+document.querySelectorAll("#mapaVistas [data-v]").forEach(b => b.onclick = () => {
+  vistaMapa = b.dataset.v;
+  document.querySelectorAll("#mapaVistas [data-v]").forEach(x => { x.classList.toggle("ligado", x === b); x.setAttribute("aria-pressed", x === b); });
+  atualizarMapa();
+});
+$("mapaAmpliar").onclick = () => {
+  const g = $("mapaBox").classList.toggle("grande");
+  $("mapaAmpliar").textContent = g ? "Reduzir" : "Ampliar";
+  $("mapaAmpliar").setAttribute("aria-pressed", g);
+  if (mapa) setTimeout(() => mapa.invalidateSize(), 50);
+};

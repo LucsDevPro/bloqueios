@@ -49,9 +49,17 @@
 
   <section class="painel mapa-box" id="mapaBox" aria-label="Mapa dos casos" hidden>
     <h2>Mapa dos casos <span class="conta" id="mapaConta"></span></h2>
+    <div class="mapa-barra">
+      <div class="seg" id="mapaVistas" role="group" aria-label="Área do mapa">
+        <button type="button" data-v="urbana" class="ligado" aria-pressed="true">Zona urbana</button>
+        <button type="button" data-v="rural" aria-pressed="false">Zona rural</button>
+        <button type="button" data-v="todos" aria-pressed="false">Tudo</button>
+      </div>
+      <button type="button" id="mapaAmpliar" class="sec" aria-pressed="false">Ampliar</button>
+    </div>
     <div class="mapa-leg" id="mapaLeg" aria-label="Legenda do mapa"></div>
     <div id="mapa" role="application" aria-label="Mapa com a posição aproximada das ruas dos casos"></div>
-    <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. Segue os filtros e o período escolhidos abaixo.</p>
+    <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. Clique no mapa para usar a roda do mouse; no celular, dois dedos. Segue os filtros e o período escolhidos abaixo.</p>
   </section>
 
   <section class="graficos" aria-label="Gráficos">

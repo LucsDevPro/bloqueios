@@ -764,3 +764,13 @@ tr.atencao:hover{box-shadow:inset 4px 0 0 var(--amarelo)}
 .vazio-g{padding:24px 0;text-align:center}
 button:disabled{opacity:.5;cursor:not-allowed}
 a:focus-visible{outline:3px solid var(--ceu);outline-offset:2px;border-radius:4px}
+
+/* Mapa: vistas e tamanho */
+.mapa-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mapa-barra .seg{margin:0}
+.mapa-barra .sec{min-height:34px;padding:4px 14px;font-size:13px;border-radius:8px}
+#mapa{height:460px}
+.mapa-box.grande #mapa{height:78vh;min-height:480px}
+.leaflet-container{font-family:var(--texto)}
+.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;font-size:20px!important}
+@media (max-width:760px){#mapa{height:340px}.mapa-box.grande #mapa{height:70vh}}
