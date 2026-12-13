@@ -32,7 +32,30 @@ function aba_() {
     sh.getRange(1, 1, 1, COLUNAS.length).setFontWeight("bold");
     sh.setFrozenRows(1);
   }
+  reparar_(sh);
   return sh;
+}
+
+// Linhas gravadas por uma versão antiga do script (9 colunas) ficam deslocadas sob o cabeçalho novo.
+// Reconhece pelo padrão (coluna "nº" = Feito/Não feito e "situação" = data) e reorganiza.
+function reparar_(sh) {
+  const ult = sh.getLastRow();
+  if (ult < 2) return;
+  const r = sh.getRange(2, 1, ult - 1, COLUNAS.length);
+  const v = r.getValues();
+  let mudou = false;
+  v.forEach((l, k) => {
+    const sit = String(l[I["nº"]]);
+    if ((sit === "Feito" || sit === "Não feito") && /^\d{4}-\d{2}-\d{2}/.test(texto_(l[I["situação"]]))) {
+      // antigo: id, paciente, semana, unidade, situação, motivo, outro motivo, data feito, atualizado em
+      const n = COLUNAS.map(() => "");
+      n[I["id"]] = l[0]; n[I["paciente"]] = l[1]; n[I["semana"]] = l[2]; n[I["unidade"]] = l[3];
+      n[I["situação"]] = l[4]; n[I["motivo"]] = l[5]; n[I["outro motivo"]] = l[6];
+      n[I["data feito"]] = texto_(l[7]); n[I["atualizado em"]] = l[8];
+      v[k] = n; mudou = true;
+    }
+  });
+  if (mudou) r.setValues(v);
 }
 
 function json_(obj) {
@@ -57,7 +80,7 @@ function doGet() {
       data: texto_(r[I["data feito"]]),
     };
   });
-  saida._v = 2; // versão do script: o painel usa isso para completar linhas antigas
+  saida._v = 3; // versão do script: o painel usa isso para completar linhas antigas
   return json_(saida);
 }
 
