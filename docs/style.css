@@ -605,7 +605,8 @@ tbody td:nth-child(8){white-space:nowrap}
 }
 
 /* Alertas e casos por bairro: sempre numa linha só, o tamanho se ajusta */
-.alerta-lista{flex-wrap:nowrap;gap:8px}
+.alerta-lista{display:block}
+.alerta-linha{display:flex;flex-wrap:nowrap;gap:8px}
 .alerta{flex:1 1 0;min-width:0;padding:8px 10px}
 .alerta b{font-size:13px;overflow-wrap:anywhere;line-height:1.25}
 .alerta span{font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
@@ -615,7 +616,7 @@ tbody td:nth-child(8){white-space:nowrap}
 .bloco b{font-size:24px}
 .bloco .bd{font-size:11px;line-height:1.2}
 @media (max-width:900px){
-  .alerta-lista,.blocos-grade{overflow-x:auto;padding-bottom:6px}
+  .alerta-linha,.blocos-grade{overflow-x:auto;padding-bottom:6px}
   .alerta{flex:0 0 220px}
   .blocos-grade{grid-auto-columns:112px}
 }

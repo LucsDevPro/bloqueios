@@ -211,26 +211,36 @@ function atualizarAlertas() {
     b.setAttribute("aria-pressed", b.dataset.a === alertaPeriodo);
   });
   if (!visiveis.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "Nenhum agrupamento nos últimos 30 dias."; lista.append(p); }
-  visiveis.slice(0, 8).forEach(g => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "alerta " + g.tipo;
-    const dias = Math.round((Date.parse(g.fim) - Date.parse(g.inicio)) / 864e5);
-    b.innerHTML = '<b></b><span></span>';
-    b.querySelector("b").textContent = (g.tipo === "rua" ? "" : "Bairro ") + g.nome;
-    b.querySelector("span").textContent = `${g.ids.length} casos` + (dias ? ` em ${dias + 1} dias` : " no mesmo dia") + ` · ${dataBR(g.inicio)} a ${dataBR(g.fim)}`;
-    b.onclick = () => {
-      if (g.tipo === "bairro") {
-        const alvo = dados.find(r => semAcento(r.bairro) === semAcento(g.nome));
-        if (alvo) { $("busca").value = ""; definirFiltro("bairro", alvo.bairro); }
-      } else { $("busca").value = g.nome; $("busca").dispatchEvent(new Event("input")); }
-      $("barra").scrollIntoView({ behavior: "smooth" });
-    };
-    lista.append(b);
+  const zonaG = g => g.ids.some(id => { const r = dados.find(x => x.id === id); return r && zonaDe(r) === "Rural"; }) ? "Rural" : "Urbana";
+  const rodar = ruralAberta || $("zona").value === "Rural";
+  const nRural = visiveis.filter(g => zonaG(g) === "Rural").length;
+  [["Zona urbana", visiveis.filter(g => zonaG(g) !== "Rural")], ...(rodar ? [["Zona rural", visiveis.filter(g => zonaG(g) === "Rural")]] : [])].forEach(([titulo, grupo]) => {
+    if (!grupo.length) return;
+    const h = document.createElement("h3");
+    h.className = "blocos-zona" + (titulo === "Zona rural" ? " rural" : "");
+    h.textContent = `${titulo} · ${grupo.length}`;
+    const linha = document.createElement("div");
+    linha.className = "alerta-linha";
+    grupo.slice(0, 8).forEach(g => {
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.className = "alerta " + g.tipo;
+      const dias = Math.round((Date.parse(g.fim) - Date.parse(g.inicio)) / 864e5);
+      bt.innerHTML = '<b></b><span></span>';
+      bt.querySelector("b").textContent = (g.tipo === "rua" ? "" : "Bairro ") + g.nome;
+      bt.querySelector("span").textContent = `${g.ids.length} casos` + (dias ? ` em ${dias + 1} dias` : " no mesmo dia") + ` · ${dataBR(g.inicio)} a ${dataBR(g.fim)}`;
+      bt.onclick = () => {
+        if (g.tipo === "bairro") {
+          const alvo = dados.find(r => semAcento(r.bairro) === semAcento(g.nome));
+          if (alvo) { $("busca").value = ""; definirFiltro("bairro", alvo.bairro); }
+        } else { $("busca").value = g.nome; $("busca").dispatchEvent(new Event("input")); }
+        $("barra").scrollIntoView({ behavior: "smooth" });
+      };
+      linha.append(bt);
+    });
+    lista.append(h, linha);
+    if (grupo.length > 8) { const p = document.createElement("p"); p.className = "muted"; p.textContent = `E mais ${grupo.length - 8} agrupamentos.`; lista.append(p); }
   });
-  if (visiveis.length > 8) {
-    const p = document.createElement("p"); p.className = "muted"; p.textContent = `E mais ${visiveis.length - 8} agrupamentos.`;
-    lista.append(p);
-  }
+  if (!rodar && nRural) { const p = document.createElement("p"); p.className = "muted"; p.textContent = `${nRural} agrupamento${nRural > 1 ? "s" : ""} na zona rural. Abra a Zona rural para ver.`; lista.append(p); }
 }
 
 // ---- Semana anterior ----
@@ -524,6 +534,7 @@ function render() {
   atualizarCartoes(filtrados(["periodo"]));   // estatísticas: todas as notificações; a lista e o resumo seguem o período
   atualizarGraficos();
   atualizarBairros();
+  atualizarAlertas();
   contarFiltros();
   atualizarBotoesZona();
   marcarPeriodo();
