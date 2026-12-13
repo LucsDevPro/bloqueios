@@ -20,17 +20,41 @@
 "lng": -55.6920288,
 "prec": "rua"
 },
-"distrito rua principal|cabeceira do apa": null,
-"loteamento assentamento itamarati 1|zona rural": null,
-"loteamento assentamento itamarati ii|area rural de ponta pora": null,
+"distrito rua principal|cabeceira do apa": {
+"lat": -22.0409398,
+"lng": -55.8735016,
+"prec": "bairro"
+},
+"loteamento assentamento itamarati 1|zona rural": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
+"loteamento assentamento itamarati ii|area rural de ponta pora": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
 "loteamento itamarati ii|rural": {
 "lat": -22.3859306,
 "lng": -55.687676,
 "prec": "bairro"
 },
-"loteamento itamarati i|area rural de ponta pora": null,
-"loteamento itamarati|zona rural ponta pora": null,
-"rodovia assentamento itamarati ii|area rural de ponta pora": null,
+"loteamento itamarati i|area rural de ponta pora": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
+"loteamento itamarati|zona rural ponta pora": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
+"rodovia assentamento itamarati ii|area rural de ponta pora": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
 "rodovia faf|amigos da fronteira": null,
 "rodovia ms 164 km|jd. das flores": {
 "lat": -22.5749086,
@@ -113,16 +137,28 @@
 "lng": -55.6848995,
 "prec": "rua"
 },
-"rua joao ponce arruda|jd. vitoria": null,
+"rua joao ponce arruda|jd. vitoria": {
+"lat": -22.5643633,
+"lng": -55.6876588,
+"prec": "bairro"
+},
 "rua jose barros maciel|vl. maisa": {
 "lat": -22.4922572,
 "lng": -55.7217765,
 "prec": "bairro"
 },
-"rua jose bataglim|jd. universitario": null,
+"rua jose bataglim|jd. universitario": {
+"lat": -22.5678245,
+"lng": -55.6941354,
+"prec": "bairro"
+},
 "rua julio toffolli|res. julia de oliveira": null,
 "rua linha brasil|linha brasil": null,
-"rua maria radeke bello|jd. ibirapuera": null,
+"rua maria radeke bello|jd. ibirapuera": {
+"lat": -22.5007276,
+"lng": -55.74215,
+"prec": "bairro"
+},
 "rua nelson monfort|bosque caranda": {
 "lat": -22.5023381,
 "lng": -55.7376766,
@@ -163,7 +199,11 @@
 "lng": -55.687676,
 "prec": "bairro"
 },
-"sitio assentamento itamarati|fetagri": null,
+"sitio assentamento itamarati|fetagri": {
+"lat": -22.1963436,
+"lng": -55.5753393,
+"prec": "bairro"
+},
 "travessa itamarati ii|rural": {
 "lat": -22.3859306,
 "lng": -55.687676,
