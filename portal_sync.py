@@ -224,21 +224,21 @@ def achar_campo(plano, campo):
     return "", ""
 
 
-def numero_apos_logradouro(plano):
-    """Número da residência: no formulário o campo logo depois do logradouro (input_N, sem nome)."""
-    chaves = [k for k, _ in plano]
-    if "dados_formulario.fill-logradouro" not in chaves:
-        return "", ""
-    k, v = plano[chaves.index("dados_formulario.fill-logradouro") + 1]
-    v = str(v).strip()
-    return (k, v) if re.fullmatch(r"[0-9A-Za-z/\-]{1,8}", v) else ("", "")
+# O número da residência (campo 22 da ficha) é preenchido em 6 caixinhas, uma por dígito: input_88 a input_93.
+CELULAS_NUMERO = [f"dados_formulario.input_{n}" for n in range(88, 94)]
+
+
+def numero_das_celulas(plano):
+    valores = dict(plano)
+    texto = "".join(str(valores.get(k, "")).strip() for k in CELULAS_NUMERO)
+    return (CELULAS_NUMERO[0], texto) if texto else ("", "")
 
 
 def extrair_campos(dados):
     plano = list(achatar(dados.get("dados", dados)))
     campos = {c: achar_campo(plano, c) for c in CAMPOS_JSON}
     if not campos["numero"][0]:
-        campos["numero"] = numero_apos_logradouro(plano)
+        campos["numero"] = numero_das_celulas(plano)
     return campos, plano
 
 
@@ -362,14 +362,6 @@ def diagnostico(p):
         if k.split(".")[-1] in ("fill-campo2-agravo", "fill-zona", "status")))
     log("Campos do formulário que parecem endereço (só nomes): " + ", ".join(
         k.split(".")[-1] for k, _ in plano if k.startswith("dados_formulario") and re.search(r"num|dist|compl|ref|cep|bairro|logr|zona|resid|end", k, re.I)))
-    alvo = next((i for i in itens if i["paciente"].upper().startswith("NEUZA R")), None)
-    if alvo:
-        _, pl = extrair_campos(p.carregar(alvo)[0])
-        ks = [k for k, _ in pl]
-        if "dados_formulario.fill-logradouro" in ks:
-            j = ks.index("dados_formulario.fill-logradouro")
-            log("Caso de teste, campos preenchidos nos 40 seguintes ao logradouro: " + ", ".join(
-                f"{k.split('.')[-1]}={str(v)[:3]}" for k, v in pl[j + 1:j + 41] if str(v).strip()))
     chaves = [k for k, _ in plano]
     if "dados_formulario.fill-logradouro" in chaves:
         i = chaves.index("dados_formulario.fill-logradouro")
