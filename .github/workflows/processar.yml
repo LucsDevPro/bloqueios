@@ -49,6 +49,9 @@ jobs:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
           PORTAL_MODO: ${{ inputs.modo_portal || 'sincronizar' }}
         run: python portal_sync.py
+      - name: Localizar ruas no mapa
+        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        run: python geocodificar.py
       - name: Avisar sobre notificações novas
         if: ${{ inputs.modo_portal != 'diagnostico' }}
         env:
@@ -62,7 +65,7 @@ jobs:
         run: |
           git config user.name "painel-sinan-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/notificacoes.json
+          git add docs/notificacoes.json docs/geocache.json
           if git diff --cached --quiet; then
             echo "Sem mudanças."
           else

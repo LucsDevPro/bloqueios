@@ -8,26 +8,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="hero">
-  <svg class="hero-arte" viewBox="0 0 520 300" aria-hidden="true" focusable="false">
-    <path class="arco" d="M70 300 A190 190 0 0 1 450 300" />
-    <path class="lente" d="M165 300 A95 95 0 0 1 355 300 Z" />
-    <circle class="anel" cx="260" cy="300" r="140" />
-    <rect class="barra b1" x="352" y="238" width="62" height="16" rx="8" />
-    <rect class="barra b2" x="428" y="238" width="38" height="16" rx="8" />
-  </svg>
-
   <div class="hero-conteudo">
-    <img id="logo" class="logo" src="logo.png" alt="Prefeitura Municipal de Ponta Porã" hidden
-         onload="this.hidden=false" onerror="this.remove()">
-    <p class="local">Ponta Porã, MS</p>
-    <h1>Dengue e chikungunya</h1>
-    <p class="sub" id="subtitulo">Notificações do SINAN</p>
-    <p class="pilula" id="atualizado" hidden><span class="ponto" aria-hidden="true"></span><span id="atualizadoTxt"></span></p>
+    <div class="hero-marca">
+      <img id="logo" class="logo" src="logo.png" alt="Prefeitura Municipal de Ponta Porã" hidden
+           onload="this.hidden=false" onerror="this.remove()">
+      <div>
+        <p class="local">Ponta Porã, MS · Vigilância em saúde</p>
+        <h1>Dengue e chikungunya</h1>
+        <p class="sub" id="subtitulo">Notificações do SINAN</p>
+      </div>
+    </div>
+    <div class="hero-lado">
+      <p class="urgente" id="urgente" hidden></p>
+      <p class="pilula" id="atualizado" hidden><span class="ponto" aria-hidden="true"></span><span id="atualizadoTxt"></span></p>
+      <button type="button" id="campoBtn" class="campo-btn" aria-pressed="false" title="Só os bloqueios pendentes, do mais urgente ao menos, em cartões grandes">Modo campo</button>
+    </div>
   </div>
 </header>
 
@@ -44,6 +45,13 @@
         <span class="pct" id="anelPct">0%</span>
       </div>
     </article>
+  </section>
+
+  <section class="painel mapa-box" id="mapaBox" aria-label="Mapa dos casos" hidden>
+    <h2>Mapa dos casos <span class="conta" id="mapaConta"></span></h2>
+    <div class="mapa-leg" id="mapaLeg" aria-label="Legenda do mapa"></div>
+    <div id="mapa" role="application" aria-label="Mapa com a posição aproximada das ruas dos casos"></div>
+    <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. Segue os filtros e o período escolhidos abaixo.</p>
   </section>
 
   <section class="graficos" aria-label="Gráficos">
@@ -84,7 +92,7 @@
 
   <div class="sentinela" id="sentinela" aria-hidden="true"></div>
   <section class="barra" id="barra" aria-label="Busca e filtros">
-    <input id="busca" type="search" placeholder="Buscar nome, rua ou bairro" aria-label="Buscar">
+    <input id="busca" type="search" placeholder="Buscar…" title="Buscar por nome, rua ou bairro" aria-label="Buscar">
     <label class="ordenar" id="ordenarBox">
       <select id="ordenar" aria-label="Ordenar por"></select>
       <button id="ordemDir" type="button" class="sec" aria-label="Inverter a ordem">▲</button>
@@ -179,6 +187,7 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
+<script src="vendor/leaflet.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

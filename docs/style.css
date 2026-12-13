@@ -640,3 +640,127 @@ tbody td:nth-child(8){white-space:nowrap}
 .barra #filtrosBtn .badge{margin-left:4px}
 .barra input[type=search]{min-width:90px;flex:1 1 90px}
 .barra .seg.periodo{gap:2px}
+
+/* ---- Modo campo: cartões em qualquer largura (gerado a partir das regras de tela estreita) ---- */
+body.campo .rolagem{max-height:none;overflow:visible}
+body.campo .tabela-box{padding:12px}
+body.campo .ordenar{display:flex}
+body.campo table,body.campo thead,body.campo tbody,body.campo tr,body.campo td{display:block}
+body.campo thead{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+body.campo tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+body.campo tbody tr{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start;
+    background:var(--card);border:1.5px solid var(--linha);border-radius:16px;padding:14px 16px 12px;box-shadow:var(--sombra)}
+body.campo tbody tr:hover{background:var(--card);box-shadow:var(--sombra),inset 4px 0 0 var(--teal);transform:translateY(-2px)}
+body.campo tr.revisar{background:var(--conferir-bg);border-color:var(--amarelo)}
+body.campo tr.revisar:hover{background:var(--conferir-bg)}
+body.campo tr.revisar td{background:transparent}
+body.campo td,body.campo td:first-child,body.campo tbody td:nth-child(n+8),body.campo tbody td:nth-child(4){border:0;padding:6px 0;white-space:normal;min-width:0}
+body.campo td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--suave);margin-bottom:2px}
+body.campo td:first-child{grid-column:1/-1;font:700 20px/1.2 var(--titulo);padding-bottom:8px}
+body.campo td:first-child::before{display:none}
+body.campo td[data-label="Logradouro"],body.campo td[data-label="Unidade de saúde"]{grid-column:1/-1}
+body.campo /* Ordem dos campos no cartão: pares lado a lado,body.campo sem buracos */
+  td:nth-child(1){order:1}
+body.campo td:nth-child(6){order:2}
+body.campo td:nth-child(5){order:3}
+body.campo td:nth-child(2){order:4}
+body.campo td:nth-child(8){order:5}
+body.campo td:nth-child(3){order:6}
+body.campo td:nth-child(4){order:7}
+body.campo td:nth-child(10){order:8}
+body.campo td:nth-child(7){order:9}
+body.campo td:nth-child(9){order:10}
+body.campo td[data-label="Bloqueio"]{grid-column:1/-1;border-top:1px dashed var(--linha);margin-top:8px;padding-top:12px}
+body.campo .bloq{min-width:0}
+body.campo .bloq .bloq-bot{width:100%}
+body.campo .bloq .bloq-bot button{flex:1;white-space:nowrap}
+body.campo tbody tr:has(td.vazio){grid-column:1/-1;border:0;background:transparent;box-shadow:none}
+body.campo td.vazio::before{display:none}
+body.campo tr.esqueleto td:not(:first-child){display:none}
+body.campo tr.esqueleto{min-height:120px}
+body.campo tr.grupo{grid-column:1/-1;display:block;padding:0;border:0;box-shadow:none;background:transparent;overflow:hidden;min-width:0}
+body.campo tr.grupo td{display:block;border-radius:12px;padding:10px 14px}
+body.campo tr.grupo td::before{display:none}
+body.campo tbody tr.grupo:hover{transform:none;box-shadow:none;background:transparent}
+body.campo .rolagem{border:0;border-radius:0}
+body.campo tbody tr{border-radius:var(--raio);border-width:1px;box-shadow:var(--sombra)}
+body.campo tbody tr:nth-child(even) td{background:transparent}
+body.campo tbody tr:hover td{background:transparent}
+body.campo td:first-child{font-size:17px}
+body.campo tbody tr td{border:0;padding:6px 0;background:transparent;white-space:normal}
+body.campo tbody tr td:first-child{padding-bottom:8px}
+body.campo tbody tr td[data-label="Bloqueio"]{border-top:1px dashed var(--linha);margin-top:8px;padding-top:12px}
+body.campo tbody tr{padding:14px 16px 12px}
+
+body.campo .cards,body.campo .graficos,body.campo .alertas,body.campo .bairros,body.campo .barra,body.campo .filtros,body.campo .sentinela,body.campo .resumo{display:none!important}
+body.campo .hero{padding-bottom:22px}
+body.campo .mapa-box{margin-top:var(--gap)}
+body.campo .tabela-box{margin-top:var(--gap)}
+body.campo tbody{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+body.campo td:first-child{font-size:20px}
+body.campo .bloq-bot button{min-height:46px;font-size:15px}
+body.campo .bloq select,body.campo .bloq input{min-height:42px;font-size:15px}
+body.campo .mapa{font-size:14px;padding:6px 14px;margin-top:6px}
+body.campo .mapa::before{width:11px;height:11px}
+body.campo td[data-label="Semana"],body.campo td[data-label="Unidade de saúde"]{display:none}
+
+/* ================= Cabeçalho enxuto ================= */
+.hero::before,.hero::after{display:none}
+.hero{padding:14px 24px 66px;background:linear-gradient(120deg,#04184a 0%,var(--navy) 60%,#0b3a86 100%)}
+.hero-conteudo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hero-marca{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{height:46px;margin:0;flex:none}
+.local{margin:0;font-size:12.5px;font-weight:700;color:var(--teal);letter-spacing:.01em}
+.hero h1{font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.01em;max-width:none}
+.sub{margin:2px 0 0;font-size:14px;color:#cfe3f5;max-width:none}
+.hero-lado{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.hero-lado .pilula{margin:0;padding:5px 12px;font-size:13px}
+.urgente{margin:0;padding:6px 12px;border-radius:8px;background:#f5b800;color:#3b2c00;font:800 13px var(--texto);cursor:pointer;box-shadow:0 2px 10px -4px rgba(0,0,0,.5)}
+.urgente.grave{background:var(--coral);color:#fff}
+.urgente[hidden]{display:none}
+.campo-btn{min-height:36px;padding:6px 14px;font-size:13px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.campo-btn:hover{background:rgba(255,255,255,.22)}
+.campo-btn[aria-pressed="true"]{background:#fff;color:var(--navy)}
+@media (max-width:760px){.hero{padding:12px 14px 60px}.logo{height:38px}.hero-lado{justify-content:flex-start}}
+
+/* ================= Mapa ================= */
+.mapa-box{margin-top:var(--gap)}
+.mapa-box h2{display:flex;align-items:center;gap:10px}
+.conta{font:600 12px var(--texto);background:var(--gelo);color:var(--azul);border-radius:99px;padding:2px 10px}
+#mapa{height:380px;border-radius:10px;border:1px solid var(--linha);background:#e8eff4;z-index:0}
+.mapa-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--tinta)}
+.mapa-leg:empty{display:none}
+.leg{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--linha)}
+.mapa-box .muted{margin:8px 0 0;font-size:12.5px}
+.leaflet-popup-content{font:13px/1.4 var(--texto);margin:12px 14px}
+.leaflet-popup-content b{font:700 14px var(--titulo);color:var(--navy)}
+.leaflet-popup-content a{display:inline-block;margin-top:6px;color:var(--azul);font-weight:700}
+@media (max-width:760px){#mapa{height:300px}}
+
+/* ================= Tabela compacta ================= */
+@media (min-width:1180px){
+  th,td{padding:7px 10px}
+  thead th{padding:8px 10px}
+  tbody td{line-height:1.3}
+  .mapa{font-size:0;padding:2px 5px;margin:0 0 0 6px;border-radius:6px;vertical-align:middle}
+  .mapa::before{margin:0}
+  .agrup{margin-top:2px;padding:1px 7px}
+  .faixa-tag{padding:0 7px}
+  .tag{padding:1px 8px}
+  /* bloqueio: botões em cima; "Pendente" e prazo lado a lado */
+  .bloq{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:3px 6px}
+  .bloq>*{grid-column:1/-1}
+  .bloq>.bloq-pend,.bloq>.prazo{grid-column:auto}
+  .bloq>.prazo{margin:0;justify-self:end}
+}
+tr.atencao{box-shadow:inset 4px 0 0 var(--amarelo)}
+tr.atencao:hover{box-shadow:inset 4px 0 0 var(--amarelo)}
+@media (max-width:1179px){tr.atencao{box-shadow:var(--sombra),inset 4px 0 0 var(--amarelo)}tr.atrasado{box-shadow:var(--sombra),inset 4px 0 0 var(--coral)}}
+
+/* ================= Acabamento ================= */
+.vazio{padding:32px 16px;font-size:14px}
+.vazio::before{content:"";display:block;width:36px;height:36px;margin:0 auto 10px;border-radius:50%;background:var(--gelo) radial-gradient(circle,var(--ceu) 0 4px,transparent 5px)}
+.vazio-g{padding:24px 0;text-align:center}
+button:disabled{opacity:.5;cursor:not-allowed}
+a:focus-visible{outline:3px solid var(--ceu);outline-offset:2px;border-radius:4px}

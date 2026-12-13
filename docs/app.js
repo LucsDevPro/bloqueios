@@ -494,8 +494,8 @@ function celula(c, r) {
     td.textContent = v || "—";
     if (c.id === "paciente" && marcaAgrup.has(r.id)) {
       const m = marcaAgrup.get(r.id), s = document.createElement("span");
-      s.className = "agrup"; s.textContent = `Agrupamento: ${m.n} casos na mesma ${m.tipo === "rua" ? "rua" : "região"}`;
-      s.title = m.tipo === "rua" ? "Mais casos na mesma rua em até 7 dias" : "Mais casos no mesmo bairro em até 7 dias";
+      s.className = "agrup"; s.textContent = `Agrupamento · ${m.n} casos`;
+      s.title = `${m.n} casos na mesma ${m.tipo === "rua" ? "rua" : "região"} em até 7 dias`;
       td.append(s);
     }
     if (c.id === "bairro" && zonaDe(r) === "Rural") {
@@ -533,6 +533,8 @@ function render() {
   primeiraRender = false;
   atualizarCartoes(filtrados(["periodo"]));   // estatísticas: todas as notificações; a lista e o resumo seguem o período
   atualizarGraficos();
+  atualizarMapa();
+  atualizarUrgente();
   atualizarBairros();
   atualizarAlertas();
   contarFiltros();
@@ -562,6 +564,7 @@ function preencherTabela(corpo, arr, vazio) {
       tr.title = "Conferir manualmente: " + (r.pendencias || []).join(", ");
     }
     if (nivelPrazo(r) === "atrasado") tr.classList.add("atrasado");
+    else if (nivelPrazo(r) === "atencao") tr.classList.add("atencao");
     COLUNAS.forEach(c => tr.append(celula(c, r)));
     corpo.append(tr);
   });
@@ -1024,11 +1027,6 @@ document.addEventListener("pointermove", e => {
       el.style.setProperty("--mx", (ev.clientX - r.left) + "px");
       el.style.setProperty("--my", (ev.clientY - r.top) + "px");
     }
-    const hero = document.querySelector(".hero"), hr = hero.getBoundingClientRect();
-    if (ev.clientY < hr.bottom) {
-      hero.style.setProperty("--px", ((ev.clientX / innerWidth) * 2 - 1).toFixed(3));
-      hero.style.setProperty("--py", ((ev.clientY / Math.max(1, hr.bottom)) * 2 - 1).toFixed(3));
-    }
   });
 });
 
@@ -1039,3 +1037,105 @@ addEventListener("scroll", () => $("topo").classList.toggle("vis", scrollY > 700
 $("topo").onclick = () => scrollTo({ top: 0, behavior: sutil ? "smooth" : "auto" });
 
 iniciar();
+
+
+// ---- Cabeçalho: o que vence primeiro ----
+function atualizarUrgente() {
+  const el = $("urgente");
+  const pend = dados.filter(r => estadoBloq(r) !== "feito");
+  const vencendo = pend.filter(r => nivelPrazo(r) === "atencao").length;
+  const atras = pend.filter(r => nivelPrazo(r) === "atrasado").length;
+  const partes = [];
+  if (vencendo) partes.push(`${vencendo} ${vencendo === 1 ? "bloqueio vence" : "bloqueios vencem"} em até 3 dias`);
+  if (atras) partes.push(`${atras} ${atras === 1 ? "atrasado" : "atrasados"}`);
+  el.hidden = !partes.length;
+  el.textContent = partes.join(" · ");
+  el.classList.toggle("grave", !vencendo && !!atras);
+}
+
+// ---- Mapa dos casos (posição aproximada da rua) ----
+const COR_PONTO = { feito: "#1fa94b", nao: "#8a96ad", ok: "#1567aa", atencao: "#f5b800", atrasado: "#d9304f" };
+const ROT_PONTO = { atrasado: "Atrasado", atencao: "Vence em até 3 dias", ok: "No prazo", feito: "Bloqueio feito", nao: "Não feito" };
+let mapa = null, camadaMapa = null, geocache = null, geoPedido = false;
+const chaveGeo = r => `${semAcento(r.logradouro)}|${semAcento(r.bairro)}`;
+const nivelPonto = r => estadoBloq(r) === "feito" ? "feito" : estadoBloq(r) === "nao" ? "nao" : (nivelPrazo(r) || "ok");
+
+function atualizarMapa() {
+  const box = $("mapaBox");
+  if (typeof L === "undefined") { box.hidden = true; return; }
+  if (geocache === null) {
+    if (!geoPedido) {
+      geoPedido = true;
+      fetch("geocache.json").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { geocache = j || {}; atualizarMapa(); });
+    }
+    return;
+  }
+  const lista = filtrados();
+  const com = lista.filter(r => geocache[chaveGeo(r)]);
+  box.hidden = !Object.keys(geocache).length;
+  if (box.hidden) return;
+  $("mapaConta").textContent = `${com.length} de ${lista.length} no mapa`;
+  if (!mapa) {
+    mapa = L.map("mapa", { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([-22.536, -55.726], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(mapa);
+    camadaMapa = L.layerGroup().addTo(mapa);
+  }
+  camadaMapa.clearLayers();
+  const contagem = {}, vistos = new Map();
+  const ordem = ["feito", "nao", "ok", "atencao", "atrasado"];
+  [...com].sort((a, b) => ordem.indexOf(nivelPonto(a)) - ordem.indexOf(nivelPonto(b))).forEach(r => {
+    const g = geocache[chaveGeo(r)], k = chaveGeo(r), n = vistos.get(k) || 0;
+    vistos.set(k, n + 1);
+    // casos na mesma rua são espalhados em volta do ponto para não ficarem um sobre o outro
+    const ang = n * 2.399963, raio = n ? 0.00018 * Math.sqrt(n) : 0;
+    const pos = [g.lat + raio * Math.sin(ang), g.lng + raio * Math.cos(ang)];
+    const nv = nivelPonto(r);
+    contagem[nv] = (contagem[nv] || 0) + 1;
+    const m = L.circleMarker(pos, { radius: 9, color: "#fff", weight: 2, fillColor: COR_PONTO[nv], fillOpacity: .95 });
+    const pop = document.createElement("div");
+    const t = document.createElement("b"); t.textContent = r.nome_exibicao; pop.append(t);
+    [[r.doenca, ""], [[r.logradouro, r.numero, r.bairro].filter(Boolean).join(", "), ""], [`${dataBR(r.data_notificacao)} · ${(prazoInfo(r) || {}).texto || ROT_PONTO[nv]}`, ""]]
+      .forEach(([x]) => { if (x) { const p = document.createElement("div"); p.textContent = x; pop.append(p); } });
+    const a = document.createElement("a"); a.href = linkMapa(r); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir no Google Maps";
+    pop.append(a);
+    m.bindPopup(pop);
+    m.addTo(camadaMapa);
+  });
+  $("mapaLeg").innerHTML = "";
+  ordem.slice().reverse().forEach(nv => {
+    if (!contagem[nv]) return;
+    const s = document.createElement("span"); s.className = "leg";
+    const i = document.createElement("i"); i.style.background = COR_PONTO[nv];
+    s.append(i, `${ROT_PONTO[nv]} (${contagem[nv]})`);
+    $("mapaLeg").append(s);
+  });
+  setTimeout(() => {
+    mapa.invalidateSize();
+    if (com.length) mapa.fitBounds(L.latLngBounds(com.map(r => { const g = geocache[chaveGeo(r)]; return [g.lat, g.lng]; })), { padding: [30, 30], maxZoom: 16 });
+  }, 0);
+}
+
+// ---- Modo campo: só os pendentes, do mais urgente ao menos, em cartões grandes ----
+let antesCampo = null;
+function modoCampo(ligar) {
+  const on = document.body.classList.contains("campo");
+  if (ligar === on) return;
+  if (ligar) {
+    antesCampo = { rural: ruralAberta, periodo, bloqueio: $("bloqueio").value, ordenacao: { ...ordenacao }, agrupar: agruparBairro };
+    periodo = "recentes"; agruparBairro = false; ruralAberta = true;
+    $("bloqueio").value = "pendente";
+    ordenacao = { col: "data", dir: 1 };   // a notificação mais antiga é a que vence primeiro
+  } else if (antesCampo) {
+    periodo = antesCampo.periodo; agruparBairro = antesCampo.agrupar; ruralAberta = antesCampo.rural;
+    $("bloqueio").value = antesCampo.bloqueio; ordenacao = antesCampo.ordenacao;
+  }
+  document.body.classList.toggle("campo", ligar);
+  $("campoBtn").setAttribute("aria-pressed", ligar);
+  $("campoBtn").textContent = ligar ? "Sair do modo campo" : "Modo campo";
+  try { history.replaceState(null, "", ligar ? "#campo" : location.pathname + location.search); } catch (e) {}
+  montarCabecalho(); sincronizarOrdenar(); render();
+  if (ligar) scrollTo({ top: 0 });
+}
+$("campoBtn").onclick = () => modoCampo(!document.body.classList.contains("campo"));
+$("urgente").onclick = () => modoCampo(true);
+addEventListener("load", () => { if (location.hash === "#campo") { const t = setInterval(() => { if (dados.length) { clearInterval(t); modoCampo(true); } }, 100); setTimeout(() => clearInterval(t), 8000); } });
