@@ -288,7 +288,12 @@ function atualizarBairros() {
 }
 
 let agruparBairro = false;
-let ultimos14 = true;        // padrão: só os últimos 14 dias (prazo do bloqueio químico)
+let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico); "antigas" = mais de 14 dias; "todas"
+const noPeriodo = r => {
+  if (periodo === "todas") return true;
+  const d = diasDesde(r.data_notificacao);
+  return periodo === "recentes" ? (d ?? 999) <= DIAS_PRAZO : (d ?? 999) > DIAS_PRAZO;
+};
 let ruralAberta = false;     // a zona rural começa escondida
 let dados = [];
 const zonaDe = r => r.zona || "Urbana";
@@ -307,7 +312,7 @@ function filtrados(ignorar = []) {
       (!d || r.doenca === d) &&
       (!b || r.bairro === b) &&
       (!z || zonaDe(r) === z) &&
-      (!ultimos14 || ((diasDesde(r.data_notificacao) ?? 999) <= DIAS_PRAZO)) &&
+      noPeriodo(r) &&
       (!f || r.faixa_etaria === f) &&
       (!u || r.unidade === u) &&
       (!bl || (bl === "atrasado" ? nivelPrazo(r) === "atrasado" : estadoBloq(r) === bl)) &&
@@ -485,13 +490,14 @@ function render() {
   $("urbanaBox").hidden = !urbanas.length && !!rurais.length;
   $("contUrbana").textContent = urbanas.length ? `${urbanas.length} ${urbanas.length === 1 ? "caso" : "casos"}` : "";
   $("contRural").textContent = `${rurais.length} ${rurais.length === 1 ? "caso" : "casos"}`;
-  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (ultimos14 ? ` (últimos ${DIAS_PRAZO} dias).` : ".");
+  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (periodo === "recentes" ? ` (últimos ${DIAS_PRAZO} dias).` : periodo === "antigas" ? ` (mais antigas que ${DIAS_PRAZO} dias).` : ".");
   primeiraRender = false;
   atualizarCartoes(arr);
   atualizarGraficos();
   atualizarBairros();
   contarFiltros();
   atualizarBotoesZona();
+  marcarPeriodo();
   if (!$("resumoBox").hidden) atualizarResumo();
 }
 
@@ -573,6 +579,7 @@ function animarNumero(el, alvo) {
 }
 
 function atualizarCartoes(arr) {
+  marcarPeriodo();
   animarNumero($("total"), arr.length);
   animarNumero($("dengue"), arr.filter(r => r.doenca === "Dengue").length);
   animarNumero($("chik"), arr.filter(r => r.doenca === "Chikungunya").length);
@@ -718,15 +725,24 @@ async function iniciar() {
 
 ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca", "soRevisar"].forEach(id => $(id).addEventListener("input", render));
 
-function marcarUltimos14() {
-  $("ultimos14").classList.toggle("ligado", ultimos14);
-  $("ultimos14").setAttribute("aria-pressed", ultimos14);
+function marcarPeriodo() {
+  const recentes = dados.filter(r => (diasDesde(r.data_notificacao) ?? 999) <= DIAS_PRAZO);
+  const antigas = dados.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
+  const semBloq = antigas.filter(r => estadoBloq(r) !== "feito").length;
+  const rot = { recentes: `Últimos ${DIAS_PRAZO} dias (${recentes.length})`,
+                antigas: `Mais antigas (${antigas.length})` + (semBloq ? ` · ${semBloq} sem bloqueio` : ""),
+                todas: `Todas (${dados.length})` };
+  document.querySelectorAll("#periodoSeg button").forEach(b => {
+    b.textContent = rot[b.dataset.p];
+    b.classList.toggle("ligado", b.dataset.p === periodo);
+    b.setAttribute("aria-pressed", b.dataset.p === periodo);
+  });
 }
-$("ultimos14").onclick = () => { ultimos14 = !ultimos14; marcarUltimos14(); render(); };
+document.querySelectorAll("#periodoSeg button").forEach(b => b.onclick = () => { periodo = b.dataset.p; render(); });
 $("ruralToggle").onclick = () => { ruralAberta = !ruralAberta; render(); };
 
 $("limpar").onclick = () => {
-  ultimos14 = false; marcarUltimos14();
+  periodo = "todas";
   ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca"].forEach(id => { $(id).value = ""; });
   $("soRevisar").checked = false;
   $("busca").dispatchEvent(new Event("input"));

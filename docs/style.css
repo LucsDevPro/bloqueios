@@ -439,8 +439,10 @@ tr.grupo:hover td{background:var(--gelo)}
 .blocos-zona.rural{color:#1d6b3a}
 .blocos-grade{margin-top:8px}
 
-#ultimos14.ligado{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tt-btn{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;width:100%;cursor:pointer;font:inherit;color:inherit;border-radius:10px;padding:2px 4px}
 .tt-btn:focus-visible{outline:3px solid var(--ceu);outline-offset:2px}
 .tt-btn .seta{margin-left:auto;transition:transform .2s}
 .tt-btn.aberta .seta{transform:rotate(90deg)}
+.seg.periodo{margin:0;flex-wrap:wrap}
+@media (max-width:760px){.seg.periodo{flex:1 1 100%}.seg.periodo button{flex:1 1 auto}}
+article.painel,.graficos>*{min-width:0}.barras-v{max-width:100%}

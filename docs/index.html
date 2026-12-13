@@ -83,7 +83,11 @@
     <button id="filtrosBtn" type="button" class="sec" aria-expanded="false" aria-controls="filtrosBox">
       Filtros <span id="filtrosQtd" class="badge" hidden>0</span>
     </button>
-    <button id="ultimos14" type="button" class="sec ligado" aria-pressed="true" title="Notificações com até 14 dias: ainda dá tempo de fazer o bloqueio">Últimos 14 dias</button>
+    <div class="seg periodo" id="periodoSeg" role="group" aria-label="Período das notificações">
+      <button type="button" data-p="recentes" class="ligado" aria-pressed="true" title="Até 14 dias: ainda dá tempo do bloqueio químico">Últimos 14 dias</button>
+      <button type="button" data-p="antigas" aria-pressed="false" title="Mais de 14 dias: para registrar se o bloqueio foi feito">Mais antigas</button>
+      <button type="button" data-p="todas" aria-pressed="false">Todas</button>
+    </div>
     <button id="agrupar" type="button" class="sec" aria-pressed="false">Agrupar por bairro</button>
     <button id="rota" type="button" class="sec">Rota do dia</button>
     <button id="resumoBtn" type="button" class="prim">Resumo da semana</button>
