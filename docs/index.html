@@ -63,12 +63,21 @@
 
   <section class="painel alertas" id="alertas" aria-label="Alertas de agrupamento" hidden>
     <h2>Alertas de agrupamento</h2>
+    <div class="seg" role="group" aria-label="Período dos alertas" id="alertaSeg">
+      <button type="button" data-a="30" class="ligado" aria-pressed="true">Últimos 30 dias</button>
+      <button type="button" data-a="total" aria-pressed="false">Total</button>
+    </div>
     <p class="muted">Dois ou mais casos na mesma rua ou no mesmo bairro em até 7 dias.</p>
     <div class="alerta-lista" id="alertaLista"></div>
   </section>
 
   <section class="painel bairros" id="bairrosBox" aria-label="Casos por bairro" hidden>
     <h2 id="bairrosTitulo">Casos por bairro</h2>
+    <div class="seg" role="group" aria-label="Período dos casos por bairro" id="bairrosSeg">
+      <button type="button" data-b="semana" class="ligado" aria-pressed="true">Semana</button>
+      <button type="button" data-b="30" aria-pressed="false">Últimos 30 dias</button>
+      <button type="button" data-b="total" aria-pressed="false">Total</button>
+    </div>
     <p class="muted" id="bairrosSub"></p>
     <div class="blocos" id="bairrosBlocos"></div>
   </section>

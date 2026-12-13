@@ -197,11 +197,21 @@ function calcularAgrupamentos() {
     g.ids.forEach(id => { if (!marcaAgrup.has(id)) marcaAgrup.set(id, { tipo: g.tipo, n: g.ids.length }); }));
 }
 
+let alertaPeriodo = "30";
+document.querySelectorAll("#alertaSeg button").forEach(b => b.onclick = () => { alertaPeriodo = b.dataset.a; atualizarAlertas(); });
 function atualizarAlertas() {
   const box = $("alertas"), lista = $("alertaLista");
   lista.innerHTML = "";
   box.hidden = !agrupamentos.length;
-  agrupamentos.slice(0, 8).forEach(g => {
+  const visiveis = agrupamentos.filter(g => alertaPeriodo === "total" || (diasDesde(g.fim) ?? 999) <= 30);
+  document.querySelectorAll("#alertaSeg button").forEach(b => {
+    const n = agrupamentos.filter(g => b.dataset.a === "total" || (diasDesde(g.fim) ?? 999) <= 30).length;
+    b.textContent = (b.dataset.a === "total" ? "Total" : "Últimos 30 dias") + ` (${n})`;
+    b.classList.toggle("ligado", b.dataset.a === alertaPeriodo);
+    b.setAttribute("aria-pressed", b.dataset.a === alertaPeriodo);
+  });
+  if (!visiveis.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "Nenhum agrupamento nos últimos 30 dias."; lista.append(p); }
+  visiveis.slice(0, 8).forEach(g => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "alerta " + g.tipo;
     const dias = Math.round((Date.parse(g.fim) - Date.parse(g.inicio)) / 864e5);
@@ -217,8 +227,8 @@ function atualizarAlertas() {
     };
     lista.append(b);
   });
-  if (agrupamentos.length > 8) {
-    const p = document.createElement("p"); p.className = "muted"; p.textContent = `E mais ${agrupamentos.length - 8} agrupamentos.`;
+  if (visiveis.length > 8) {
+    const p = document.createElement("p"); p.className = "muted"; p.textContent = `E mais ${visiveis.length - 8} agrupamentos.`;
     lista.append(p);
   }
 }
@@ -236,6 +246,8 @@ function semanaBase() {
   return cs.length ? Math.max(...cs) : 0;
 }
 
+let modoBairros = "semana";
+document.querySelectorAll("#bairrosSeg button").forEach(b => b.onclick = () => { modoBairros = b.dataset.b; atualizarBairros(); });
 function atualizarBairros() {
   const box = $("bairrosBox"), cont = $("bairrosBlocos");
   const base = semanaBase();
@@ -245,16 +257,32 @@ function atualizarBairros() {
   const ant = semanaAnteriorChave(base);
   const ign = ["semana", "bairro", "periodo"];
   const lista = filtrados(ign);
-  const atual = contar(lista.filter(r => semanaChave(r) === base), r => r.bairro);
-  const antes = contar(lista.filter(r => semanaChave(r) === ant), r => r.bairro);
+  const dd = r => diasDesde(r.data_notificacao) ?? 999;
+  let atual, antes, rotAtual, rotAnt = null;
+  if (modoBairros === "30") {
+    atual = contar(lista.filter(r => dd(r) <= 30), r => r.bairro);
+    antes = contar(lista.filter(r => dd(r) > 30 && dd(r) <= 60), r => r.bairro);
+    rotAtual = "nos últimos 30 dias"; rotAnt = "nos 30 dias anteriores";
+  } else if (modoBairros === "total") {
+    atual = contar(lista, r => r.bairro); antes = new Map();
+    rotAtual = "no total";
+  } else {
+    atual = contar(lista.filter(r => semanaChave(r) === base), r => r.bairro);
+    antes = contar(lista.filter(r => semanaChave(r) === ant), r => r.bairro);
+    rotAtual = `na ${chaveParaLabel(base)}`; rotAnt = `na ${chaveParaLabel(ant)}`;
+  }
+  document.querySelectorAll("#bairrosSeg button").forEach(b => {
+    b.classList.toggle("ligado", b.dataset.b === modoBairros);
+    b.setAttribute("aria-pressed", b.dataset.b === modoBairros);
+  });
   const totA = [...atual.values()].reduce((a, b) => a + b, 0), totP = [...antes.values()].reduce((a, b) => a + b, 0);
   const dif = totA - totP;
-  $("bairrosTitulo").textContent = `Casos por bairro na ${chaveParaLabel(base)}`;
-  $("bairrosSub").textContent = `${totA} ${totA === 1 ? "caso" : "casos"} contra ${totP} na ${chaveParaLabel(ant)} (${dif > 0 ? "+" : ""}${dif}). Cada bloco é um bairro; clique para filtrar.`;
+  $("bairrosTitulo").textContent = `Casos por bairro ${rotAtual}`;
+  $("bairrosSub").textContent = `${totA} ${totA === 1 ? "caso" : "casos"}` + (rotAnt ? ` contra ${totP} ${rotAnt} (${dif > 0 ? "+" : ""}${dif})` : "") + ". Cada bloco é um bairro; clique para filtrar.";
   const nomes = [...new Set([...atual.keys(), ...antes.keys()])]
     .sort((a, b) => (atual.get(b) || 0) - (atual.get(a) || 0) || (antes.get(b) || 0) - (antes.get(a) || 0) || a.localeCompare(b, "pt-BR"));
   const max = Math.max(1, ...atual.values());
-  if (!nomes.length) { cont.innerHTML = '<p class="vazio-g">Sem casos nessas duas semanas.</p>'; return; }
+  if (!nomes.length) { cont.innerHTML = '<p class="vazio-g">Sem casos nesse período.</p>'; return; }
   const criar = n => {
     const a = atual.get(n) || 0, p = antes.get(n) || 0, d = a - p;
     const b = document.createElement("button");
@@ -262,12 +290,13 @@ function atualizarBairros() {
     b.className = "bloco" + ($("bairro").value === n ? " ativo" : "") + (a === 0 ? " zero" : "");
     b.style.setProperty("--i", (a / max).toFixed(2));
     b.setAttribute("aria-pressed", $("bairro").value === n);
-    b.setAttribute("aria-label", `${n}: ${a} ${a === 1 ? "caso" : "casos"} na semana, ${p} na anterior`);
+    b.setAttribute("aria-label", `${n}: ${a} ${a === 1 ? "caso" : "casos"} ${rotAtual}` + (rotAnt ? `, ${p} ${rotAnt}` : ""));
     b.innerHTML = '<span class="bn"></span><b></b><span class="bd"></span>';
     b.querySelector(".bn").textContent = n;
     b.querySelector("b").textContent = a;
     const bd = b.querySelector(".bd");
-    bd.textContent = d > 0 ? `▲ +${d} vs anterior` : d < 0 ? `▼ ${d} vs anterior` : "= igual à anterior";
+    if (!rotAnt) bd.hidden = true;
+    bd.textContent = !rotAnt ? "" : d > 0 ? `▲ +${d} vs anterior` : d < 0 ? `▼ ${d} vs anterior` : "= igual à anterior";
     bd.classList.add(d > 0 ? "sobe" : d < 0 ? "desce" : "igual");
     b.onclick = () => definirFiltro("bairro", n);
     return b;
