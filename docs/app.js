@@ -770,7 +770,7 @@ function marcarPeriodo() {
   const antigas = dados.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
   const semBloq = antigas.filter(r => estadoBloq(r) !== "feito").length;
   const rot = { recentes: `Últimos ${DIAS_PRAZO} dias (${recentes.length})`,
-                antigas: `Mais antigas (${antigas.length})` + (semBloq ? ` · ${semBloq} sem bloqueio` : ""),
+                antigas: `Mais antigas (${antigas.length})` + (semBloq ? ` · ${semBloq} s/ bloqueio` : ""),
                 todas: `Todas (${dados.length})` };
   document.querySelectorAll("#periodoSeg button").forEach(b => {
     b.textContent = rot[b.dataset.p];

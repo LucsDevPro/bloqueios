@@ -624,3 +624,19 @@ tbody td:nth-child(8){white-space:nowrap}
   .blocos-grade{grid-auto-columns:minmax(86px,1fr);overflow-x:auto;padding-bottom:6px}
   .bloco .bn{overflow-wrap:break-word;word-break:normal;hyphens:auto}
 }
+
+/* Barra de ferramentas: sempre em uma linha */
+.barra{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.barra>*{flex:0 0 auto}
+.barra input[type=search]{flex:1 1 140px;min-width:120px;max-width:none}
+.barra button,.barra select{font-size:13px;padding:6px 10px;white-space:nowrap}
+.barra .seg.periodo{flex-wrap:nowrap}
+.barra .seg.periodo button{padding:4px 9px;font-size:12.5px}
+.barra #resumoBtn{margin-left:0}
+@media (max-width:760px){.barra{flex-wrap:nowrap}.barra button{flex:0 0 auto}.barra .seg.periodo{flex:0 0 auto}}
+.barra{gap:5px}
+.barra button,.barra select{padding:6px 8px;font-size:12.5px}
+.barra .seg.periodo button{padding:4px 7px;font-size:12px}
+.barra #filtrosBtn .badge{margin-left:4px}
+.barra input[type=search]{min-width:90px;flex:1 1 90px}
+.barra .seg.periodo{gap:2px}
