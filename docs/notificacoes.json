@@ -158,9 +158,9 @@
     "nome_exibicao": "Thais A. D. S.",
     "bairro": "Linha Brasil",
     "logradouro": "Rua Linha Brasil",
-    "numero": "SNAREA RURAL",
+    "numero": "S/N",
     "zona": "Rural",
-    "endereco": "Rua Linha Brasil SNAREA RURAL Linha Brasil",
+    "endereco": "Rua Linha Brasil S/N Linha Brasil",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "15 a 19 anos",
@@ -168,7 +168,8 @@
     "ano_epi": 2026,
     "semana_epi": 49,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "4cb8f5a230f690fa",
@@ -176,9 +177,9 @@
     "nome_exibicao": "Armando D. A. A.",
     "bairro": "Vl. Aquidabam",
     "logradouro": "Rodovia Ms-164",
-    "numero": "656CASA",
+    "numero": "656",
     "zona": "Urbana",
-    "endereco": "Rodovia Ms-164 656CASA Vl. Aquidabam",
+    "endereco": "Rodovia Ms-164 656 Vl. Aquidabam",
     "unidade": "AMA",
     "doenca": "Dengue",
     "faixa_etaria": "10 a 14 anos",
@@ -186,7 +187,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "bc25aa9b5371cfdf",
@@ -194,9 +196,9 @@
     "nome_exibicao": "Celia B. B.",
     "bairro": "Vl. Maísa",
     "logradouro": "Rua José Barros Maciel",
-    "numero": "14CASA",
+    "numero": "14",
     "zona": "Urbana",
-    "endereco": "Rua José Barros Maciel 14CASA Vl. Maísa",
+    "endereco": "Rua José Barros Maciel 14 Vl. Maísa",
     "unidade": "AMA",
     "doenca": "Dengue",
     "faixa_etaria": "30 a 39 anos",
@@ -204,7 +206,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "37dc26d85fd6a248",
@@ -222,7 +225,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "1e582f98dcaa73dd",
@@ -240,7 +244,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "d55136d05a96ad73",
@@ -248,9 +253,9 @@
     "nome_exibicao": "Lucas B. D. S.",
     "bairro": "Fazenda Itamarati",
     "logradouro": "Rodovia Ms-164",
-    "numero": "snVILA DA SEDE",
+    "numero": "S/N",
     "zona": "Rural",
-    "endereco": "Rodovia Ms-164 snVILA DA SEDE Fazenda Itamarati",
+    "endereco": "Rodovia Ms-164 S/N Fazenda Itamarati",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "20 a 29 anos",
@@ -258,7 +263,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "149fcfebceb240bc",
@@ -276,7 +282,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "1e272d094c30820c",
@@ -294,7 +301,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "7575703ab6013ed4",
@@ -312,7 +320,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "db72b85459387a82",
@@ -330,7 +339,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "50761cc00e5a5039",
@@ -348,7 +358,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "f3f10db6eb034f7d",
@@ -366,7 +377,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2db58be3e771412b",
@@ -374,9 +386,9 @@
     "nome_exibicao": "Lauryellem N. A.",
     "bairro": "Coophafronteira",
     "logradouro": "Avenida Belmiro de Albuquerque",
-    "numero": "282CASA",
+    "numero": "282",
     "zona": "Urbana",
-    "endereco": "Avenida Belmiro de Albuquerque 282CASA Coophafronteira",
+    "endereco": "Avenida Belmiro de Albuquerque 282 Coophafronteira",
     "unidade": "AMA",
     "doenca": "Dengue",
     "faixa_etaria": "30 a 39 anos",
@@ -384,7 +396,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "65f4776fb5a1359c",
@@ -402,7 +415,8 @@
     "ano_epi": 2026,
     "semana_epi": 48,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "9c0ee0bcf415c448",
@@ -420,7 +434,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "0ed17e0ff0b67feb",
@@ -428,9 +443,9 @@
     "nome_exibicao": "Ana C. D. S.",
     "bairro": "Jd. Vitoria",
     "logradouro": "Rua João Ponce Arruda",
-    "numero": "617CASA",
+    "numero": "617",
     "zona": "Urbana",
-    "endereco": "Rua João Ponce Arruda 617CASA Jd. Vitoria",
+    "endereco": "Rua João Ponce Arruda 617 Jd. Vitoria",
     "unidade": "UBS Neusa Maria Pereira",
     "doenca": "Dengue",
     "faixa_etaria": "30 a 39 anos",
@@ -438,7 +453,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "5fe0a3318ee9cce3",
@@ -456,7 +472,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "7439ca59116615f4",
@@ -474,7 +491,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "158650654ab74667",
@@ -492,7 +510,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "a3db840577c2845a",
@@ -510,7 +529,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "f7030e61acdeec6a",
@@ -528,7 +548,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2758d3b9ad819203",
@@ -546,7 +567,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "42b4ee441aadf3a5",
@@ -564,7 +586,8 @@
     "ano_epi": 2026,
     "semana_epi": 47,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "6bb16e769b5ac936",
@@ -582,7 +605,8 @@
     "ano_epi": 2026,
     "semana_epi": 46,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "211abf7f9efdb67f",
@@ -600,7 +624,8 @@
     "ano_epi": 2026,
     "semana_epi": 46,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "0398c19aa8c148b5",
@@ -618,7 +643,8 @@
     "ano_epi": 2026,
     "semana_epi": 44,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "e0dbc7efa900a5e6",
@@ -636,7 +662,8 @@
     "ano_epi": 2026,
     "semana_epi": 44,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2e0dcd85e7c395c1",
@@ -654,7 +681,8 @@
     "ano_epi": 2026,
     "semana_epi": 44,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "06444809d0cc6fa3",
@@ -662,9 +690,9 @@
     "nome_exibicao": "Rosalina M.",
     "bairro": "Rural",
     "logradouro": "Vila Hangar Sede",
-    "numero": "36ZONA RURAL",
+    "numero": "36",
     "zona": "Rural",
-    "endereco": "Vila Hangar Sede 36ZONA RURAL Rural",
+    "endereco": "Vila Hangar Sede 36 Rural",
     "unidade": "UBS Rosangela Pereira Silva",
     "doenca": "Dengue",
     "faixa_etaria": "60+ anos",
@@ -672,7 +700,8 @@
     "ano_epi": 2026,
     "semana_epi": 43,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "1ab3c324c5f9db1a",
@@ -690,7 +719,8 @@
     "ano_epi": 2026,
     "semana_epi": 44,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "37fe8947f9588b7d",
@@ -708,7 +738,8 @@
     "ano_epi": 2026,
     "semana_epi": 44,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "0a5cf23d9bca594e",
@@ -726,7 +757,8 @@
     "ano_epi": 2026,
     "semana_epi": 43,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "e2fa023e928eda59",
@@ -734,9 +766,9 @@
     "nome_exibicao": "Gabrielle F. C.",
     "bairro": "Pq. dos Ipês III",
     "logradouro": "Rua Gláuber Rocha",
-    "numero": "251CASA",
+    "numero": "251",
     "zona": "Urbana",
-    "endereco": "Rua Gláuber Rocha 251CASA Pq. dos Ipês III",
+    "endereco": "Rua Gláuber Rocha 251 Pq. dos Ipês III",
     "unidade": "UBS NELSON MACHADO DIAS",
     "doenca": "Dengue",
     "faixa_etaria": "20 a 29 anos",
@@ -744,7 +776,8 @@
     "ano_epi": 2026,
     "semana_epi": 43,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "757b96dfde999cd9",
@@ -762,7 +795,8 @@
     "ano_epi": 2026,
     "semana_epi": 43,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2fc828085dc1ce41",
@@ -780,7 +814,8 @@
     "ano_epi": 2026,
     "semana_epi": 43,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "ac7a1820f8f39e36",
@@ -798,7 +833,8 @@
     "ano_epi": 2026,
     "semana_epi": 42,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "06f00bf415aa4020",
@@ -816,7 +852,8 @@
     "ano_epi": 2026,
     "semana_epi": 42,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "dd462d4cd0a32b88",
@@ -824,9 +861,9 @@
     "nome_exibicao": "Ademir M.",
     "bairro": "Fetagri",
     "logradouro": "Sítio Assentamento Itamarati",
-    "numero": "1476casa/lote",
+    "numero": "1476",
     "zona": "Rural",
-    "endereco": "Sítio Assentamento Itamarati 1476casa/lote Fetagri",
+    "endereco": "Sítio Assentamento Itamarati 1476 Fetagri",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "60+ anos",
@@ -834,7 +871,8 @@
     "ano_epi": 2026,
     "semana_epi": 42,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2b6fdaa267baafcb",
@@ -854,7 +892,8 @@
     "revisar": true,
     "pendencias": [
       "dengue/chikungunya"
-    ]
+    ],
+    "coleta": 2
   },
   {
     "id": "5476f8665aa0c532",
@@ -872,7 +911,8 @@
     "ano_epi": 2026,
     "semana_epi": 41,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "54bfaa9b02697b61",
@@ -890,7 +930,8 @@
     "ano_epi": 2026,
     "semana_epi": 41,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "0dcba571796193b5",
@@ -898,9 +939,9 @@
     "nome_exibicao": "Cleuza S. D. S. D. S.",
     "bairro": "Fazenda Itamarati",
     "logradouro": "Rodovia Ms-164",
-    "numero": "2047LOTE",
+    "numero": "2047",
     "zona": "Rural",
-    "endereco": "Rodovia Ms-164 2047LOTE Fazenda Itamarati",
+    "endereco": "Rodovia Ms-164 2047 Fazenda Itamarati",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "40 a 49 anos",
@@ -908,7 +949,8 @@
     "ano_epi": 2026,
     "semana_epi": 41,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2d0680cc84563b9d",
@@ -916,9 +958,9 @@
     "nome_exibicao": "Adriana P. D. S.",
     "bairro": "Fazenda Itamarati",
     "logradouro": "Rodovia Ms-164",
-    "numero": "1130LOTE",
+    "numero": "1130",
     "zona": "Rural",
-    "endereco": "Rodovia Ms-164 1130LOTE Fazenda Itamarati",
+    "endereco": "Rodovia Ms-164 1130 Fazenda Itamarati",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "30 a 39 anos",
@@ -926,7 +968,8 @@
     "ano_epi": 2026,
     "semana_epi": 41,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "3e90c42a325a258c",
@@ -934,9 +977,9 @@
     "nome_exibicao": "Danilo L. D. S.",
     "bairro": "Área Rural de Ponta Porã",
     "logradouro": "Rodovia Assentamento Itamarati II",
-    "numero": "1130lote",
+    "numero": "1130",
     "zona": "Rural",
-    "endereco": "Rodovia Assentamento Itamarati II 1130lote Área Rural de Ponta Porã",
+    "endereco": "Rodovia Assentamento Itamarati II 1130 Área Rural de Ponta Porã",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "20 a 29 anos",
@@ -944,7 +987,8 @@
     "ano_epi": 2026,
     "semana_epi": 41,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "c225fd5a95a12ddd",
@@ -962,7 +1006,8 @@
     "ano_epi": 2026,
     "semana_epi": 40,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "70fa68b572c5c5c0",
@@ -970,9 +1015,9 @@
     "nome_exibicao": "Alice D. O.",
     "bairro": "Res. Ponta Porã",
     "logradouro": "Rua Jabuticabeira",
-    "numero": "00000Q30L38",
+    "numero": "S/N",
     "zona": "Urbana",
-    "endereco": "Rua Jabuticabeira 00000Q30L38 Res. Ponta Porã",
+    "endereco": "Rua Jabuticabeira S/N Res. Ponta Porã",
     "unidade": "UBS Dr Jose Issa",
     "doenca": "Dengue",
     "faixa_etaria": "30 a 39 anos",
@@ -980,7 +1025,8 @@
     "ano_epi": 2026,
     "semana_epi": 40,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "2d1b6c1fcc680270",
@@ -988,9 +1034,9 @@
     "nome_exibicao": "Renilton B. D. S.",
     "bairro": "Fazenda Itamarati",
     "logradouro": "Rodovia Ms-164",
-    "numero": "1217CASA",
+    "numero": "1217",
     "zona": "Rural",
-    "endereco": "Rodovia Ms-164 1217CASA Fazenda Itamarati",
+    "endereco": "Rodovia Ms-164 1217 Fazenda Itamarati",
     "unidade": "AMA Itamarati",
     "doenca": "Dengue",
     "faixa_etaria": "50 a 59 anos",
@@ -998,7 +1044,8 @@
     "ano_epi": 2026,
     "semana_epi": 40,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "10332a08629f03a1",
@@ -1016,7 +1063,8 @@
     "ano_epi": 2026,
     "semana_epi": 39,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   },
   {
     "id": "6ee611174688e140",
@@ -1034,6 +1082,7 @@
     "ano_epi": 2026,
     "semana_epi": 38,
     "revisar": false,
-    "pendencias": []
+    "pendencias": [],
+    "coleta": 2
   }
 ]
