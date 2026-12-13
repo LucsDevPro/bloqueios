@@ -83,6 +83,7 @@
     <button id="filtrosBtn" type="button" class="sec" aria-expanded="false" aria-controls="filtrosBox">
       Filtros <span id="filtrosQtd" class="badge" hidden>0</span>
     </button>
+    <button id="ultimos14" type="button" class="sec ligado" aria-pressed="true" title="Notificações com até 14 dias: ainda dá tempo de fazer o bloqueio">Últimos 14 dias</button>
     <button id="agrupar" type="button" class="sec" aria-pressed="false">Agrupar por bairro</button>
     <button id="rota" type="button" class="sec">Rota do dia</button>
     <button id="resumoBtn" type="button" class="prim">Resumo da semana</button>
@@ -146,8 +147,8 @@
   </section>
 
   <section class="painel tabela-box rural" id="ruralBox" hidden>
-    <h2 class="tabela-titulo">Zona rural <span class="conta" id="contRural"></span></h2>
-    <div class="rolagem">
+    <h2 class="tabela-titulo"><button type="button" id="ruralToggle" class="tt-btn" aria-expanded="false" aria-controls="ruralCorpo">Zona rural <span class="conta" id="contRural"></span><span class="seta" aria-hidden="true">▸</span></button></h2>
+    <div class="rolagem" id="ruralCorpo" hidden>
       <table>
         <thead><tr id="cabecalhoRural"></tr></thead>
         <tbody id="linhasRural"></tbody>

@@ -29,7 +29,7 @@ PADROES_CSRF = [
 ]
 
 
-VERSAO_COLETA = 2      # sobe quando a leitura dos campos muda: os casos antigos do portal são lidos de novo
+VERSAO_COLETA = 3      # sobe quando a leitura dos campos muda: os casos antigos do portal são lidos de novo
 
 
 class Falha(Exception):
@@ -288,7 +288,7 @@ def montar_registro(item, campos):
     zona = "Rural" if (any(l in chave for l in p.LUGARES_RURAIS) or _chave(val("zona")) in ("2", "rural")) else "Urbana"
     class_txt = _chave(val("classificacao")).strip()
     doenca = ("Chikungunya" if "chikungunya" in class_txt or class_txt == "2" else
-              "Dengue" if "dengue" in class_txt or class_txt == "1" else "REVISAR")
+              "Dengue")        # a ficha é de dengue/chikungunya; fora de 2/chikungunya, vale dengue
     nasc = data_de(val("nascimento"))
     dt = date.fromisoformat(item["data"]) if item["data"] else None
     if nasc and dt:

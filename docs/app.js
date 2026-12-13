@@ -274,7 +274,8 @@ function atualizarBairros() {
   };
   // Cada bairro vai para a zona dos seus casos (rural se qualquer caso dele for rural).
   const ruralDe = new Set(dados.filter(r => zonaDe(r) === "Rural").map(r => r.bairro));
-  [["Zona urbana", nomes.filter(n => !ruralDe.has(n))], ["Zona rural", nomes.filter(n => ruralDe.has(n))]].forEach(([titulo, lista]) => {
+  [["Zona urbana", nomes.filter(n => !ruralDe.has(n))],
+   ...(ruralAberta || $("zona").value === "Rural" ? [["Zona rural", nomes.filter(n => ruralDe.has(n))]] : [])].forEach(([titulo, lista]) => {
     if (!lista.length) return;
     const h = document.createElement("h3");
     h.className = "blocos-zona" + (titulo === "Zona rural" ? " rural" : "");
@@ -287,6 +288,8 @@ function atualizarBairros() {
 }
 
 let agruparBairro = false;
+let ultimos14 = true;        // padrão: só os últimos 14 dias (prazo do bloqueio químico)
+let ruralAberta = false;     // a zona rural começa escondida
 let dados = [];
 const zonaDe = r => r.zona || "Urbana";
 // Ordem padrão: semana mais recente primeiro; dentro da semana, zona urbana e depois rural; dentro da zona, por bairro.
@@ -304,6 +307,7 @@ function filtrados(ignorar = []) {
       (!d || r.doenca === d) &&
       (!b || r.bairro === b) &&
       (!z || zonaDe(r) === z) &&
+      (!ultimos14 || ((diasDesde(r.data_notificacao) ?? 999) <= DIAS_PRAZO)) &&
       (!f || r.faixa_etaria === f) &&
       (!u || r.unidade === u) &&
       (!bl || (bl === "atrasado" ? nivelPrazo(r) === "atrasado" : estadoBloq(r) === bl)) &&
@@ -474,10 +478,14 @@ function render() {
   preencherTabela($("linhas"), urbanas, "Nenhum registro urbano com esses filtros.");
   preencherTabela($("linhasRural"), rurais, "");
   $("ruralBox").hidden = !rurais.length;
+  const abrir = ruralAberta || $("zona").value === "Rural";
+  $("ruralCorpo").hidden = !abrir;
+  $("ruralToggle").setAttribute("aria-expanded", abrir);
+  $("ruralToggle").classList.toggle("aberta", abrir);
   $("urbanaBox").hidden = !urbanas.length && !!rurais.length;
   $("contUrbana").textContent = urbanas.length ? `${urbanas.length} ${urbanas.length === 1 ? "caso" : "casos"}` : "";
   $("contRural").textContent = `${rurais.length} ${rurais.length === 1 ? "caso" : "casos"}`;
-  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros.`;
+  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (ultimos14 ? ` (últimos ${DIAS_PRAZO} dias).` : ".");
   primeiraRender = false;
   atualizarCartoes(arr);
   atualizarGraficos();
@@ -710,7 +718,15 @@ async function iniciar() {
 
 ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca", "soRevisar"].forEach(id => $(id).addEventListener("input", render));
 
+function marcarUltimos14() {
+  $("ultimos14").classList.toggle("ligado", ultimos14);
+  $("ultimos14").setAttribute("aria-pressed", ultimos14);
+}
+$("ultimos14").onclick = () => { ultimos14 = !ultimos14; marcarUltimos14(); render(); };
+$("ruralToggle").onclick = () => { ruralAberta = !ruralAberta; render(); };
+
 $("limpar").onclick = () => {
+  ultimos14 = false; marcarUltimos14();
   ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca"].forEach(id => { $(id).value = ""; });
   $("soRevisar").checked = false;
   $("busca").dispatchEvent(new Event("input"));
