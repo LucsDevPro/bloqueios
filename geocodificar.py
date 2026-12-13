@@ -11,7 +11,7 @@ URL = "https://nominatim.openstreetmap.org/search"
 UA = "painel-sinan-ponta-pora/1.0 (vigilancia em saude; github.com/LucsDevPro/painel-sinan)"
 MAX_BUSCAS = 60
 # caixa aproximada de Ponta Porã e entorno rural (sul, oeste, norte, leste)
-CAIXA = (-22.95, -56.10, -22.30, -55.40)
+CAIXA = (-23.20, -56.30, -21.90, -55.20)
 
 def sem_acento(s):
     return unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower().strip()
@@ -28,13 +28,24 @@ def buscar(q):
     j = r.json()
     return [float(j[0]["lat"]), float(j[0]["lon"])] if j else None
 
+ABREV = {"jd.": "Jardim", "res.": "Residencial", "vl.": "Vila", "pq.": "Parque", "cj.": "Conjunto",
+         "lot.": "Loteamento", "núc.": "Núcleo", "nuc.": "Núcleo", "dist.": "Distrito"}
+
+def expandir(b):
+    p = (b or "").split(" ", 1)
+    if p and p[0].lower() in ABREV:
+        return ABREV[p[0].lower()] + (" " + p[1] if len(p) > 1 else "")
+    return b or ""
+
 def tentativas(r):
     rua = re.sub(r"\s+(km\b|n[ºo°]\b|\d).*$", "", r.get("logradouro") or "", flags=re.I)
-    b = r.get("bairro") or ""
+    b = expandir(r.get("bairro"))
+    t = sem_acento((r.get("logradouro") or "") + " " + (r.get("bairro") or ""))
     out = []
-    if rua: out.append((f"{rua}, {b}, Ponta Porã, MS", "rua"))
-    if rua: out.append((f"{rua}, Ponta Porã, MS", "rua"))
-    if b:   out.append((f"{b}, Ponta Porã, MS", "bairro"))
+    if rua: out += [(f"{rua}, {b}, Ponta Porã, MS", "rua"), (f"{rua}, Ponta Porã, MS", "rua")]
+    if "itamarati" in t: out.append(("Itamarati, Ponta Porã, MS", "bairro"))
+    if "cabeceira do apa" in t: out.append(("Cabeceira do Apa, Ponta Porã, MS", "bairro"))
+    if b and "rural" not in sem_acento(b): out.append((f"{b}, Ponta Porã, MS", "bairro"))
     return out
 
 def main():
