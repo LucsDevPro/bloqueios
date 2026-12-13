@@ -243,7 +243,7 @@ function atualizarBairros() {
   if (!base) { box.hidden = true; return; }
   box.hidden = false;
   const ant = semanaAnteriorChave(base);
-  const ign = ["semana", "bairro"];
+  const ign = ["semana", "bairro", "periodo"];
   const lista = filtrados(ign);
   const atual = contar(lista.filter(r => semanaChave(r) === base), r => r.bairro);
   const antes = contar(lista.filter(r => semanaChave(r) === ant), r => r.bairro);
@@ -312,7 +312,7 @@ function filtrados(ignorar = []) {
       (!d || r.doenca === d) &&
       (!b || r.bairro === b) &&
       (!z || zonaDe(r) === z) &&
-      noPeriodo(r) &&
+      (ignorar.includes("periodo") || noPeriodo(r)) &&
       (!f || r.faixa_etaria === f) &&
       (!u || r.unidade === u) &&
       (!bl || (bl === "atrasado" ? nivelPrazo(r) === "atrasado" : estadoBloq(r) === bl)) &&
@@ -492,7 +492,7 @@ function render() {
   $("contRural").textContent = `${rurais.length} ${rurais.length === 1 ? "caso" : "casos"}`;
   $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (periodo === "recentes" ? ` (últimos ${DIAS_PRAZO} dias).` : periodo === "antigas" ? ` (mais antigas que ${DIAS_PRAZO} dias).` : ".");
   primeiraRender = false;
-  atualizarCartoes(arr);
+  atualizarCartoes(filtrados(["periodo"]));   // estatísticas: todas as notificações; a lista e o resumo seguem o período
   atualizarGraficos();
   atualizarBairros();
   contarFiltros();
@@ -637,7 +637,7 @@ function atualizarGraficos() {
   // Semana: colunas empilhadas por doença, últimas 12 semanas.
   const gs = $("gSemana"); gs.innerHTML = "";
   const porSemana = new Map();
-  filtrados(["semana"]).filter(r => r.semana_epi).forEach(r => {
+  filtrados(["semana", "periodo"]).filter(r => r.semana_epi).forEach(r => {
     const k = semanaLabel(r);
     const o = porSemana.get(k) || { chave: semanaChave(r), d: 0, c: 0, r: 0 };
     if (r.doenca === "Dengue") o.d++; else if (r.doenca === "Chikungunya") o.c++; else o.r++;
@@ -676,7 +676,7 @@ function atualizarGraficos() {
 
   // Faixa etária
   const gf = $("gFaixa"); gf.innerHTML = "";
-  const pf = contar(filtrados(["faixa"]), r => r.faixa_etaria);
+  const pf = contar(filtrados(["faixa", "periodo"]), r => r.faixa_etaria);
   const faixas = ORDEM_FAIXAS.filter(f => pf.has(f));
   if (!faixas.length) gf.innerHTML = '<p class="vazio-g">Sem dados de idade.</p>';
   const maxF = Math.max(1, ...pf.values());
@@ -684,7 +684,7 @@ function atualizarGraficos() {
 
   // Unidade de saúde (as 6 com mais casos)
   const gu = $("gUnidade"); gu.innerHTML = "";
-  const pu = contar(filtrados(["unidade"]), r => r.unidade);
+  const pu = contar(filtrados(["unidade", "periodo"]), r => r.unidade);
   const unidades = [...pu].sort((x, y) => y[1] - x[1]).slice(0, 6);
   if (!unidades.length) gu.innerHTML = '<p class="vazio-g">Sem dados de unidade.</p>';
   const maxU = Math.max(1, ...pu.values());
