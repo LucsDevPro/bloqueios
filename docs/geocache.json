@@ -1,0 +1,178 @@
+{
+"area rural|area rural de ponta pora": null,
+"avenida belmiro de albuquerque|coophafronteira": {
+"lat": -22.5032717,
+"lng": -55.7336184,
+"prec": "rua"
+},
+"avenida brasil 2861|centro": {
+"lat": -22.5463688,
+"lng": -55.7216199,
+"prec": "rua"
+},
+"avenida lolia carrilho novaes|res. kamel saad": {
+"lat": -22.4844988,
+"lng": -55.7377852,
+"prec": "rua"
+},
+"carnaubal|salgado filho": {
+"lat": -22.5502809,
+"lng": -55.6920288,
+"prec": "rua"
+},
+"distrito rua principal|cabeceira do apa": null,
+"loteamento assentamento itamarati 1|zona rural": null,
+"loteamento assentamento itamarati ii|area rural de ponta pora": null,
+"loteamento itamarati ii|rural": {
+"lat": -22.3859306,
+"lng": -55.687676,
+"prec": "bairro"
+},
+"loteamento itamarati i|area rural de ponta pora": null,
+"loteamento itamarati|zona rural ponta pora": null,
+"rodovia assentamento itamarati ii|area rural de ponta pora": null,
+"rodovia faf|amigos da fronteira": null,
+"rodovia ms 164 km|jd. das flores": {
+"lat": -22.5749086,
+"lng": -55.6934783,
+"prec": "rua"
+},
+"rodovia ms-164 km 45|fazenda itamarati": {
+"lat": -22.521831,
+"lng": -55.7390749,
+"prec": "rua"
+},
+"rodovia ms-164|fazenda itamarati": {
+"lat": -22.521831,
+"lng": -55.7390749,
+"prec": "rua"
+},
+"rodovia ms-164|vl. aquidabam": {
+"lat": -22.521831,
+"lng": -55.7390749,
+"prec": "rua"
+},
+"rodovia rodovia|br": {
+"lat": -22.5749086,
+"lng": -55.6934783,
+"prec": "rua"
+},
+"rua acre|vl. alegrete": {
+"lat": -22.5060569,
+"lng": -55.7339518,
+"prec": "rua"
+},
+"rua arlindo moreira|vl. boa vista": {
+"lat": -22.5094593,
+"lng": -55.7324365,
+"prec": "rua"
+},
+"rua arnaldo vasques|jd. dos estados": {
+"lat": -22.5612,
+"lng": -55.6865755,
+"prec": "rua"
+},
+"rua doutor helio brandao|jd. marambaia": {
+"lat": -22.5711472,
+"lng": -55.6909348,
+"prec": "rua"
+},
+"rua engenheiro mauricio dutra|salgado filho": {
+"lat": -22.5465039,
+"lng": -55.6921329,
+"prec": "rua"
+},
+"rua general americo mariano lutz|salgado filho": {
+"lat": -22.5469645,
+"lng": -55.6939459,
+"prec": "bairro"
+},
+"rua glauber rocha|pq. dos ipes iii": {
+"lat": -22.4984485,
+"lng": -55.7386421,
+"prec": "rua"
+},
+"rua gv 13|res. greenville": null,
+"rua jabuticabeira|res. ponta pora": {
+"lat": -22.4885569,
+"lng": -55.7194044,
+"prec": "bairro"
+},
+"rua jaoinin, n 168|portal": {
+"lat": -22.5187664,
+"lng": -55.711723,
+"prec": "bairro"
+},
+"rua jardim dos estados|jd. altos da gloria": {
+"lat": -22.5653373,
+"lng": -55.6848995,
+"prec": "rua"
+},
+"rua jardim dos estados|jd. dos estados": {
+"lat": -22.5653373,
+"lng": -55.6848995,
+"prec": "rua"
+},
+"rua joao ponce arruda|jd. vitoria": null,
+"rua jose barros maciel|vl. maisa": {
+"lat": -22.4922572,
+"lng": -55.7217765,
+"prec": "bairro"
+},
+"rua jose bataglim|jd. universitario": null,
+"rua julio toffolli|res. julia de oliveira": null,
+"rua linha brasil|linha brasil": null,
+"rua maria radeke bello|jd. ibirapuera": null,
+"rua nelson monfort|bosque caranda": {
+"lat": -22.5023381,
+"lng": -55.7376766,
+"prec": "bairro"
+},
+"rua parecis|res. kamel saad": {
+"lat": -22.4884463,
+"lng": -55.735649,
+"prec": "rua"
+},
+"rua planalto central|jd. planalto": {
+"lat": -22.4987634,
+"lng": -55.725629,
+"prec": "rua"
+},
+"rua riacho doce|res. sao rafael": {
+"lat": -22.5750411,
+"lng": -55.6856278,
+"prec": "rua"
+},
+"rua rodrigo pinto magalhaes|jd. marambaia": {
+"lat": -22.5666521,
+"lng": -55.6895731,
+"prec": "rua"
+},
+"rua toledo|salgado filho": {
+"lat": -22.5135825,
+"lng": -55.7349084,
+"prec": "rua"
+},
+"rua vicente azambuja|jd. marambaia": {
+"lat": -22.5664542,
+"lng": -55.6888217,
+"prec": "rua"
+},
+"rua vila secador trilho|rural": {
+"lat": -22.3859306,
+"lng": -55.687676,
+"prec": "bairro"
+},
+"sitio assentamento itamarati|fetagri": null,
+"travessa itamarati ii|rural": {
+"lat": -22.3859306,
+"lng": -55.687676,
+"prec": "bairro"
+},
+"travessa lote|area rural de ponta pora": null,
+"vila hangar sede|rural": {
+"lat": -22.3859306,
+"lng": -55.687676,
+"prec": "bairro"
+}
+}
