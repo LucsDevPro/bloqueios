@@ -774,3 +774,35 @@ a:focus-visible{outline:3px solid var(--ceu);outline-offset:2px;border-radius:4p
 .leaflet-container{font-family:var(--texto)}
 .leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;font-size:20px!important}
 @media (max-width:760px){#mapa{height:340px}.mapa-box.grande #mapa{height:70vh}}
+
+/* ================= Cabeçalho claro, combinando com o logo ================= */
+.hero{background:linear-gradient(180deg,#ffffff 0%,#f4f9fc 100%);color:var(--navy);padding:14px 24px 16px;border-bottom:1px solid var(--linha);box-shadow:0 6px 20px -16px rgba(6,31,92,.35)}
+.hero-conteudo{align-items:center}
+.logo{height:84px;width:auto;background:none;padding:0;border-radius:0}
+.hero-marca{gap:22px}
+.local{color:var(--azul)}
+.hero h1{color:var(--navy);font-size:clamp(24px,3.2vw,34px)}
+.sub{color:var(--suave);font-size:14.5px}
+.hero-lado .pilula{background:var(--gelo);border:1px solid var(--linha);color:var(--navy);backdrop-filter:none}
+.urgente{box-shadow:none}
+.campo-btn{background:var(--navy);color:#fff;border-color:var(--navy)}
+.campo-btn:hover{background:var(--azul);border-color:var(--azul)}
+.campo-btn[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:var(--navy)}
+.cards{margin-top:18px}
+body.campo .hero{padding-bottom:14px}
+@media (max-width:760px){.hero{padding:10px 14px 12px}.logo{height:56px}.hero-marca{gap:12px;align-items:center}.cards{margin-top:14px}}
+@media (min-width:1000px){
+  .hero-conteudo{flex-wrap:nowrap}
+  .hero-marca{flex:1 1 0}
+  .hero-lado{flex:0 0 auto;flex-wrap:nowrap}
+}
+@media (max-width:760px){.logo{height:64px}}
+@media (min-width:1000px){
+  .hero-marca{flex:0 1 auto}
+  .hero h1{white-space:nowrap}
+  .hero-lado{margin-left:auto}
+}
+@media (min-width:1000px) and (max-width:1399px){
+  .hero-conteudo{flex-wrap:wrap}
+  .hero-lado{margin-left:0;flex-wrap:wrap;justify-content:flex-start;flex:1 1 100%}
+}
