@@ -159,6 +159,7 @@ def limitar_palavras(texto, maximo=3):
 BAIRROS_IGUAIS = {
     "Salgado Filho": ["salgado filho", "ministro salgado filho", "vila salgado filho",
                       "vila ministro salgado filho", "vila ministro salgado", "ministro salgado"],
+    "Jd. Altos da Glória": ["jd. altos da gloria", "jardim altos da gloria", "altos da gloria", "jd altos da gloria"],
 }
 
 def _chave_bairro(t):
