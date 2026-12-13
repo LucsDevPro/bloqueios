@@ -8,8 +8,8 @@ on:
         default: sincronizar
         options: [sincronizar, diagnostico]
   schedule:
-    # 16:00 UTC = 12:00 no horário de Manaus (UTC-4), todos os dias.
-    - cron: "0 16 * * *"
+    # 10:00 e 16:00 UTC = 06:00 e 12:00 no horário de Manaus (UTC-4), todos os dias.
+    - cron: "0 10,16 * * *"
 permissions:
   contents: write
 concurrency:
@@ -49,6 +49,14 @@ jobs:
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
           PORTAL_MODO: ${{ inputs.modo_portal || 'sincronizar' }}
         run: python portal_sync.py
+      - name: Avisar sobre notificações novas
+        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        env:
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notificar.py
       - name: Publicar dados atualizados
         if: ${{ inputs.modo_portal != 'diagnostico' }}
         run: |

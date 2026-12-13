@@ -75,3 +75,9 @@ Se um campo não for reconhecido, ajuste `CAMPOS_JSON` em `portal_sync.py` com o
 Casos com campo faltando entram com `revisar: true` e são tentados de novo na execução seguinte.
 
 **Logs:** só contagens; os logs do Actions de um repositório público são públicos.
+
+## Avisos automáticos de notificação nova (`notificar.py`)
+A atualização roda todo dia às 06:00 e 12:00 (Manaus). Quando entra notificação nova, `notificar.py` manda um aviso (nome abreviado, doença, data, endereço) para o seu celular. Configure em *Settings → Secrets and variables → Actions* (nunca cole chaves no chat):
+- **WhatsApp (CallMeBot, gratuito):** `WHATSAPP_PHONE` (DDI+DDD+número) e `CALLMEBOT_APIKEY`.
+- **Telegram (gratuito, mais estável):** `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID`.
+Sem secrets, nada é enviado. O log só mostra contagens. O GitHub pode atrasar o horário agendado em alguns minutos.
