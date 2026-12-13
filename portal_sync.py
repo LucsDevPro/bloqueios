@@ -29,6 +29,9 @@ PADROES_CSRF = [
 ]
 
 
+VERSAO_COLETA = 2      # sobe quando a leitura dos campos muda: os casos antigos do portal são lidos de novo
+
+
 class Falha(Exception):
     pass
 
@@ -306,7 +309,7 @@ def montar_registro(item, campos):
         "data_notificacao": item["data"],
         "ano_epi": sem["ano"] if sem else None,
         "semana_epi": int(item["se"]) if item["se"].isdigit() else (sem["semana"] if sem else None),
-        "revisar": bool(pend), "pendencias": pend,
+        "revisar": bool(pend), "pendencias": pend, "coleta": VERSAO_COLETA,
     }
 
 
@@ -387,7 +390,8 @@ def sincronizar(p):
         rid = hashlib.sha256(("portal:" + it["uuid"]).encode()).hexdigest()[:16]
         if (proc.abreviar_nome(it["paciente"]), it["data"]) in ja_tem:
             st["ja_pdf"] += 1                         # já veio de um PDF do Drive
-        elif rid in por_id and not (por_id[rid].get("revisar") and "logradouro" in por_id[rid].get("pendencias", [])):
+        elif rid in por_id and por_id[rid].get("coleta") == VERSAO_COLETA and not (
+                por_id[rid].get("revisar") and "logradouro" in por_id[rid].get("pendencias", [])):
             st["ja_tinha"] += 1
         else:
             fila.append((it, rid))
