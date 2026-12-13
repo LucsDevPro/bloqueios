@@ -231,7 +231,9 @@ CELULAS_NUMERO = [f"dados_formulario.input_{n}" for n in range(88, 94)]
 def numero_das_celulas(plano):
     valores = dict(plano)
     texto = "".join(str(valores.get(k, "")).strip() for k in CELULAS_NUMERO)
-    return (CELULAS_NUMERO[0], texto) if texto else ("", "")
+    # A última caixinha às vezes traz o complemento junto ("656CASA", "SNAREA RURAL"): fica só o número ou S/N.
+    m = re.match(r"\s*(\d{1,6}|s/?n)", texto, re.I)
+    return (CELULAS_NUMERO[0], m.group(1)) if m else ("", "")
 
 
 def extrair_campos(dados):
