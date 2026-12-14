@@ -335,6 +335,32 @@ def mostrar_codigo_da_pagina(p):
                 log("   " + l)
 
 
+def auditar_classificacao(p):
+    """Conta (sem dados de pacientes) o que o portal informa como dengue/chikungunya em CADA notificação."""
+    log("== AUDITORIA DE CLASSIFICAÇÃO (só contagens) ==")
+    itens = p.listar()
+    log(f"Notificações na lista: {len(itens)}")
+    log("data-agravo na lista: " + json.dumps(dict(Counter(i.get("agravo", "?") for i in itens)), ensure_ascii=False))
+    padrao = re.compile(r"agravo|cid|classif|diagn|doenca|campo2|alarme|grave|sorot|tipo_ficha|formulario_tipo", re.I)
+    tally, falhas, vazios = Counter(), 0, 0
+    for n, it in enumerate(itens, 1):
+        try:
+            dados, _ = p.carregar(it)
+        except Exception as e:
+            falhas += 1; continue
+        _, plano = extrair_campos(dados)
+        achou = False
+        for k, v in plano:
+            fim = k.split(".")[-1]
+            if padrao.search(fim) and len(str(v)) <= 25:
+                tally[(fim, str(v) if str(v).strip() else "(vazio)")] += 1
+                if fim == "fill-campo2-agravo": achou = True
+        if not achou: vazios += 1
+        time.sleep(0.7)
+    log(f"Falhas ao abrir: {falhas}; sem o campo fill-campo2-agravo: {vazios}")
+    for (k, v), q in sorted(tally.items()):
+        log(f"  {k} = {v!r}: {q}")
+
 def diagnostico(p):
     log("== DIAGNÓSTICO (sem dados de pacientes) ==")
     itens = p.listar()
@@ -419,6 +445,9 @@ def main():
         p.login()
         if cfg.MODO == "diagnostico":
             diagnostico(p)
+            return 0
+        if cfg.MODO == "classificacao":
+            auditar_classificacao(p)
             return 0
         st, total = sincronizar(p)
     except (Falha, requests.RequestException) as e:

@@ -6,7 +6,7 @@ on:
         description: "Coleta no portal: diagnostico (só olha a estrutura, não altera nada) ou sincronizar"
         type: choice
         default: sincronizar
-        options: [sincronizar, diagnostico]
+        options: [sincronizar, diagnostico, classificacao]
       enviar_resumo:
         description: "Enviar o resumo de 14 dias agora (teste)"
         type: boolean
@@ -36,13 +36,13 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt -r requirements-drive.txt
       - name: Baixar PDFs do Drive
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         env:
           GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
           GDRIVE_FOLDER_ID: 1eeG-cLa5TAhdFvvdlo-E4Qj4U2921glO
         run: python drive_sync.py
       - name: Processar PDFs
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: python processar.py
       - name: Coletar notificações novas no portal
         id: portal
@@ -54,10 +54,10 @@ jobs:
           PORTAL_MODO: ${{ inputs.modo_portal || 'sincronizar' }}
         run: python portal_sync.py
       - name: Localizar ruas no mapa
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: python geocodificar.py
       - name: Avisar sobre notificações novas
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         env:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
@@ -65,7 +65,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notificar.py
       - name: Enviar resumo diário (14 dias)
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         env:
           RESUMO_FORCAR: ${{ inputs.enviar_resumo }}
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
@@ -74,7 +74,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python resumo_diario.py
       - name: Publicar dados atualizados
-        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: |
           git config user.name "painel-sinan-bot"
           git config user.email "actions@users.noreply.github.com"
