@@ -158,6 +158,16 @@
     </div>
   </section>
 
+  <details class="painel relbox" id="relBox">
+    <summary><span>Relatório semanal de bloqueios</span><span class="conta" id="relConta"></span></summary>
+    <p class="muted">Conta pela semana em que o bloqueio foi feito, não pela semana da notificação.</p>
+    <div class="rolagem-rel"><table class="rel" id="relTabela"></table></div>
+    <div class="rel-acoes">
+      <button type="button" id="relCopiar" class="sec">Copiar relatório</button>
+      <button type="button" id="relCsv" class="sec">Baixar CSV</button>
+    </div>
+  </details>
+
   <section class="painel tabela-box" id="urbanaBox">
     <h2 class="tabela-titulo">Zona urbana <span class="conta" id="contUrbana"></span></h2>
     <div class="rolagem">
@@ -195,8 +205,29 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
+<dialog id="feitoDlg" aria-labelledby="feitoTitulo">
+  <form method="dialog" id="feitoForm" novalidate>
+    <h2 id="feitoTitulo">Bloqueio feito</h2>
+    <p class="muted" id="feitoQuem"></p>
+    <label>Semana em que o bloqueio foi feito
+      <select id="feitoSemana" required></select>
+    </label>
+    <label>Quant. de quarteirões
+      <input id="feitoQuart" type="number" min="0" step="1" inputmode="numeric" required placeholder="Ex.: 3">
+    </label>
+    <label>Inseticida aplicado (litros)
+      <input id="feitoLitros" type="text" inputmode="decimal" required placeholder="Ex.: 1,5" autocomplete="off">
+    </label>
+    <p class="erro-form" id="feitoErro" role="alert" hidden></p>
+    <div class="dlg-acoes">
+      <button type="button" class="sec" id="feitoCancelar">Cancelar</button>
+      <button type="submit" class="prim" id="feitoSalvar">Salvar bloqueio</button>
+    </div>
+  </form>
+</dialog>
 <script src="vendor/leaflet.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+
 </body>
 </html>

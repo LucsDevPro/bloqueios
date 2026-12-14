@@ -806,3 +806,35 @@ body.campo .hero{padding-bottom:14px}
   .hero-conteudo{flex-wrap:wrap}
   .hero-lado{margin-left:0;flex-wrap:wrap;justify-content:flex-start;flex:1 1 100%}
 }
+
+/* ================= Pergunta do bloqueio feito e relatório semanal ================= */
+dialog#feitoDlg{border:0;border-radius:16px;padding:22px 22px 18px;width:min(440px,calc(100vw - 28px));box-shadow:0 24px 60px -12px rgba(6,31,92,.45);color:var(--tinta)}
+dialog#feitoDlg::backdrop{background:rgba(6,31,92,.45)}
+#feitoDlg h2{margin:0 0 4px;font:700 20px var(--titulo);color:var(--navy)}
+#feitoDlg .muted{margin:0 0 14px;font-size:13px}
+#feitoDlg label{display:block;margin-bottom:12px;font-weight:700;font-size:13.5px;color:var(--navy)}
+#feitoDlg select,#feitoDlg input{display:block;width:100%;margin-top:5px;min-height:46px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;font:600 16px var(--texto);background:#fff}
+#feitoDlg select:focus,#feitoDlg input:focus{outline:3px solid var(--ceu);outline-offset:1px}
+.erro-form{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fde8ec;color:#a3112e;font-weight:600;font-size:13.5px}
+.erro-form[hidden]{display:none}
+.dlg-acoes{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.dlg-acoes button{min-height:44px;padding:8px 18px;border-radius:10px}
+button.info.editar{background:none;border:0;padding:0;color:var(--azul);font:600 12px var(--texto);text-align:left;text-decoration:underline dotted;cursor:pointer;min-height:0}
+.relbox{margin-top:var(--gap)}
+.relbox>summary{display:flex;align-items:center;gap:10px;cursor:pointer;font:700 15px var(--titulo);color:var(--navy);list-style:none}
+.relbox>summary::-webkit-details-marker{display:none}
+.relbox>summary::before{content:"▸";color:var(--azul);transition:transform .15s}
+.relbox[open]>summary::before{transform:rotate(90deg)}
+.relbox .muted{margin:8px 0 10px;font-size:12.5px}
+.rolagem-rel{overflow-x:auto;border:1px solid var(--linha);border-radius:10px}
+table.rel{width:100%;border-collapse:collapse;font-size:14px}
+table.rel th{background:#eef5f9;padding:9px 12px;text-align:left;font:700 12.5px var(--texto);color:var(--navy);border-bottom:1px solid var(--linha)}
+table.rel td{padding:9px 12px;border-bottom:1px solid #e6eff5}
+table.rel .num{text-align:right;font-variant-numeric:tabular-nums}
+table.rel tr.total td{font-weight:800;background:var(--gelo);color:var(--navy)}
+table.rel td.nota{font-size:12px;color:var(--suave);border:0;padding-top:8px}
+.rel-acoes{display:flex;gap:8px;margin-top:12px}
+.rel-acoes .sec{min-height:36px;padding:6px 14px;font-size:13px;border-radius:8px}
+body.campo .relbox{display:none}
+table.rel th{white-space:normal;overflow:visible;text-overflow:clip;max-width:none}
+table.rel{table-layout:auto}

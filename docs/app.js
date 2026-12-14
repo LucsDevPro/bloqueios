@@ -69,7 +69,8 @@ async function enviarFila(notificar = false) {
     try {
       await postar({ id, paciente: r ? r.nome_exibicao : "", bairro: r ? r.bairro : "", logradouro: r ? r.logradouro : "",
         numero: r ? r.numero : "", semana: r ? semanaLabel(r) : "", unidade: r ? r.unidade : "",
-        status: b.status || "", motivo: b.motivo || "", outro: b.outro || "", data: b.data || "" });
+        status: b.status || "", motivo: b.motivo || "", outro: b.outro || "", data: b.data || "",
+        semana_feito: b.semana_feito || "", quarteiroes: b.quarteiroes ?? "", litros: b.litros ?? "" });
       fila = fila.filter(x => x !== id); salvarFila();
     } catch (e) { falhou = true; break; }
   }
@@ -99,6 +100,10 @@ async function carregarBloqueios() {
     const remoto = await res.json();
     const versaoScript = remoto._v; delete remoto._v;
     const local = bloqueios;
+    Object.values(remoto).forEach(b => {   // a planilha devolve texto: volta para número
+      if (b.quarteiroes !== undefined && b.quarteiroes !== "") b.quarteiroes = Number(String(b.quarteiroes).replace(",", "."));
+      if (b.litros !== undefined && b.litros !== "") b.litros = Number(String(b.litros).replace(",", "."));
+    });
     bloqueios = remoto;
     fila.forEach(id => { if (local[id]) bloqueios[id] = local[id]; else delete bloqueios[id]; }); // o que ainda não foi enviado vale mais
     // Script novo (v2): reenvia uma vez as marcações existentes para completar bairro, rua e número na planilha.
@@ -118,10 +123,15 @@ async function carregarBloqueios() {
 }
 window.addEventListener("online", () => enviarFila());
 
+const fmtNum = n => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 const estadoBloq = r => (bloqueios[r.id] && bloqueios[r.id].status) || "pendente";
 function textoBloq(r) {
   const b = bloqueios[r.id] || {};
-  if (b.status === "feito") return "Feito" + (b.data ? " em " + dataBR(b.data) : "");
+  if (b.status === "feito") {
+    const d = [b.data ? "em " + dataBR(b.data) : "", b.semana_feito || "", b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes + " quart." : "",
+      b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) + " L" : ""].filter(Boolean);
+    return "Feito" + (d.length ? " " + d.join(" · ") : "");
+  }
   if (b.status === "nao") {
     const m = b.motivo === "Outro" ? (b.outro || "outro motivo") : (b.motivo || "motivo não informado");
     return "Não feito (" + m.toLowerCase() + ")";
@@ -136,7 +146,7 @@ function motivoBloq(r) {
 }
 function bloqResumo(r) {
   const b = bloqueios[r.id] || {};
-  if (b.status === "feito") return "✅ Feito" + (b.data ? " em " + dataBR(b.data) : "");
+  if (b.status === "feito") return "✅ Feito" + (b.data ? " em " + dataBR(b.data) : "") + (b.semana_feito ? " (" + b.semana_feito + ")" : "");
   if (b.status === "nao") return "❌ Não feito. Motivo: " + motivoBloq(r);
   return "⏳ Pendente";
 }
@@ -432,8 +442,9 @@ function controleBloqueio(r) {
     if (ligado) btn.className = "on-" + estado;
     btn.setAttribute("aria-pressed", ligado);
     btn.onclick = () => {
-      // clicar de novo no botão ativo volta a "pendente"
-      gravarBloqueio(r, ligado ? null : (estado === "feito" ? { status: "feito", data: hojeISO() } : { status: "nao", motivo: "" }));
+      // clicar de novo no botão ativo volta a "pendente"; "Feito" pergunta semana, quarteirões e inseticida
+      if (!ligado && estado === "feito") return perguntarFeito(r);
+      gravarBloqueio(r, ligado ? null : { status: "nao", motivo: "" });
     };
     grupo.append(btn);
   });
@@ -457,8 +468,10 @@ function controleBloqueio(r) {
     }
     if (!b.motivo) { const p = document.createElement("span"); p.className = "bloq-pend"; p.textContent = "Falta informar o motivo"; wrap.append(p); }
   } else if (b.status === "feito") {
-    const i = document.createElement("span");
-    i.className = "info"; i.textContent = "Feito em " + dataBR(b.data);
+    const i = document.createElement("button");
+    i.type = "button"; i.className = "info editar"; i.textContent = textoBloq(r);
+    i.title = "Editar semana, quarteirões e inseticida";
+    i.onclick = () => perguntarFeito(r);
     wrap.append(i);
   } else {
     const i = document.createElement("span");
@@ -534,6 +547,7 @@ function render() {
   atualizarCartoes(filtrados(["periodo"]));   // estatísticas: todas as notificações; a lista e o resumo seguem o período
   atualizarGraficos();
   atualizarMapa();
+  atualizarRelatorio();
   atualizarUrgente();
   atualizarBairros();
   atualizarAlertas();
@@ -1184,4 +1198,107 @@ $("mapaAmpliar").onclick = () => {
   $("mapaAmpliar").textContent = g ? "Reduzir" : "Ampliar";
   $("mapaAmpliar").setAttribute("aria-pressed", g);
   if (mapa) setTimeout(() => mapa.invalidateSize(), 50);
+};
+
+
+// ---- Semana epidemiológica (domingo a sábado, mesma regra do processar.py) ----
+function seDe(iso) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const dia = Date.UTC(a, m - 1, d) / 864e5;                      // dias desde 1970
+  const dow = new Date(dia * 864e5).getUTCDay();                  // 0 = domingo
+  const domingo = dia - dow;
+  const ano = new Date((domingo + 3) * 864e5).getUTCFullYear();
+  const j4 = Date.UTC(ano, 0, 4) / 864e5;
+  const inicio = j4 - new Date(j4 * 864e5).getUTCDay();
+  return { ano, semana: Math.floor((domingo - inicio) / 7) + 1, inicio: domingo };
+}
+const rotuloSE = o => `SE ${o.semana}/${o.ano}`;
+const diaCurto = n => { const d = new Date(n * 864e5); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };
+const chaveRotuloSE = t => { const m = /SE\s*(\d+)\/(\d{4})/.exec(t || ""); return m ? Number(m[2]) * 100 + Number(m[1]) : 0; };
+const seDoBloqueio = b => b.semana_feito || (b.data ? rotuloSE(seDe(b.data)) : "");
+
+// ---- Pergunta ao marcar "Feito" ----
+const dlg = $("feitoDlg");
+let feitoAlvo = null;
+function perguntarFeito(r) {
+  feitoAlvo = r;
+  const b = bloqueios[r.id] || {};
+  const hoje = seDe(hojeISO());
+  const sel = $("feitoSemana"); sel.innerHTML = "";
+  for (let k = 0; k < 10; k++) {
+    const ini = hoje.inicio - 7 * k;
+    const o = seDe(new Date(ini * 864e5).toISOString().slice(0, 10));
+    sel.append(new Option(`${rotuloSE(o)} (${diaCurto(ini)} a ${diaCurto(ini + 6)})${k === 0 ? " · atual" : ""}`, rotuloSE(o)));
+  }
+  const atual = b.semana_feito || (b.data ? rotuloSE(seDe(b.data)) : rotuloSE(hoje));
+  if (![...sel.options].some(o => o.value === atual)) sel.append(new Option(atual, atual));
+  sel.value = atual;
+  $("feitoQuart").value = b.quarteiroes ?? "";
+  $("feitoLitros").value = b.litros !== undefined && b.litros !== "" ? String(b.litros).replace(".", ",") : "";
+  $("feitoQuem").textContent = `${r.nome_exibicao || "Notificação"} · ${[r.logradouro, r.numero, r.bairro].filter(Boolean).join(", ")}`;
+  $("feitoErro").hidden = true;
+  dlg.showModal();
+  $("feitoQuart").focus();
+}
+$("feitoCancelar").onclick = () => dlg.close();
+$("feitoForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const q = $("feitoQuart").value.trim(), l = $("feitoLitros").value.trim().replace(",", ".");
+  const erro = t => { $("feitoErro").textContent = t; $("feitoErro").hidden = false; };
+  if (!/^\d+$/.test(q)) return erro("Informe a quantidade de quarteirões (número inteiro, pode ser 0).");
+  if (!/^\d+(\.\d+)?$/.test(l)) return erro("Informe o inseticida aplicado em litros (ex.: 1,5).");
+  const antes = bloqueios[feitoAlvo.id] || {};
+  gravarBloqueio(feitoAlvo, { status: "feito", data: antes.data || hojeISO(), semana_feito: $("feitoSemana").value, quarteiroes: Number(q), litros: Number(l) });
+  dlg.close();
+});
+
+// ---- Relatório semanal (semana em que o bloqueio foi feito) ----
+function dadosRelatorio() {
+  const porSemana = new Map();
+  dados.forEach(r => {
+    const b = bloqueios[r.id];
+    if (!b || b.status !== "feito") return;
+    const rot = seDoBloqueio(b); if (!rot) return;
+    const k = chaveRotuloSE(rot) || rot;
+    if (!porSemana.has(k)) porSemana.set(k, { rot, bloqueios: 0, bairros: new Set(), quart: 0, litros: 0, semInfo: 0 });
+    const o = porSemana.get(k);
+    o.bloqueios++; o.bairros.add(semAcento(r.bairro || "sem bairro"));
+    if (b.quarteiroes === undefined || b.quarteiroes === "") o.semInfo++; else o.quart += Number(b.quarteiroes) || 0;
+    o.litros += Number(b.litros) || 0;
+  });
+  return [...porSemana.entries()].sort((a, b) => b[0] - a[0]).map(([, o]) => o);
+}
+function atualizarRelatorio() {
+  const linhas = dadosRelatorio();
+  $("relConta").textContent = linhas.length ? `${linhas.reduce((s, o) => s + o.bloqueios, 0)} bloqueios feitos` : "nenhum bloqueio feito";
+  const t = $("relTabela"); t.innerHTML = "";
+  const cab = ["Semana do bloqueio", "Quant. de bloqueio", "Quant. de bairros", "Quant. de quarteirão", "Inseticida aplicado (L)"];
+  const thead = t.createTHead().insertRow();
+  cab.forEach((c, i) => { const th = document.createElement("th"); th.textContent = c; if (i) th.className = "num"; thead.append(th); });
+  const corpo = t.createTBody();
+  if (!linhas.length) { const td = corpo.insertRow().insertCell(); td.colSpan = 5; td.className = "vazio"; td.textContent = "Quando um bloqueio for marcado como feito, ele entra aqui."; return; }
+  const linha = (o, total) => {
+    const tr = corpo.insertRow(); if (total) tr.className = "total";
+    [o.rot, o.bloqueios, o.bairros, o.quart, fmtNum(o.litros)].forEach((v, i) => { const td = tr.insertCell(); td.textContent = i === 2 && total ? "—" : v instanceof Set ? v.size : v; if (i) td.className = "num"; });
+    if (o.semInfo) tr.cells[3].title = `${o.semInfo} bloqueio(s) desta semana foram marcados antes da pergunta de quarteirão e inseticida`;
+    if (o.semInfo) tr.cells[3].textContent += " *";
+  };
+  linhas.forEach(o => linha(o, false));
+  linha({ rot: "Total", bloqueios: linhas.reduce((s, o) => s + o.bloqueios, 0), bairros: 0, quart: linhas.reduce((s, o) => s + o.quart, 0), litros: linhas.reduce((s, o) => s + o.litros, 0), semInfo: 0 }, true);
+  if (linhas.some(o => o.semInfo)) { const tr = corpo.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = "nota"; td.textContent = "* Inclui bloqueios marcados antes de existir a pergunta de quarteirão e inseticida (contam como zero). Clique em \"Feito em…\" na linha da notificação para completar."; }
+}
+$("relCopiar").onclick = async () => {
+  const l = dadosRelatorio();
+  if (!l.length) return aviso("Nenhum bloqueio feito ainda", "erro");
+  const txt = ["*Relatório semanal de bloqueios*", "(pela semana em que o bloqueio foi feito)", "",
+    ...l.flatMap(o => [`*${o.rot}*`, `Bloqueios: ${o.bloqueios} · Bairros: ${o.bairros.size} · Quarteirões: ${o.quart} · Inseticida: ${fmtNum(o.litros)} L`, ""])].join("\n").trim();
+  try { await navigator.clipboard.writeText(txt); aviso("Relatório copiado"); } catch (e) { aviso("Não foi possível copiar", "erro"); }
+};
+$("relCsv").onclick = () => {
+  const l = dadosRelatorio();
+  const csv = [["semana do bloqueio", "quant. de bloqueio", "quant. de bairros", "quant. de quarteirao", "inseticida aplicado (L)"].join(";"),
+    ...l.map(o => [o.rot, o.bloqueios, o.bairros.size, o.quart, String(o.litros).replace(".", ",")].join(";"))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "relatorio-bloqueios.csv"; a.click(); URL.revokeObjectURL(a.href); aviso("CSV baixado");
 };
