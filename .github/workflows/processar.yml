@@ -7,6 +7,10 @@ on:
         type: choice
         default: sincronizar
         options: [sincronizar, diagnostico]
+      enviar_resumo:
+        description: "Enviar o resumo de 14 dias agora (teste)"
+        type: boolean
+        default: false
   schedule:
     # 10:00 e 16:00 UTC = 06:00 e 12:00 no horário de Manaus (UTC-4), todos os dias.
     - cron: "0 10,16 * * *"
@@ -60,6 +64,15 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notificar.py
+      - name: Enviar resumo diário (14 dias)
+        if: ${{ inputs.modo_portal != 'diagnostico' }}
+        env:
+          RESUMO_FORCAR: ${{ inputs.enviar_resumo }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python resumo_diario.py
       - name: Publicar dados atualizados
         if: ${{ inputs.modo_portal != 'diagnostico' }}
         run: |

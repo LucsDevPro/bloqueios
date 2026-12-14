@@ -81,3 +81,6 @@ A atualização roda todo dia às 06:00 e 12:00 (Manaus). Quando entra notifica�
 - **WhatsApp (CallMeBot, gratuito):** `WHATSAPP_PHONE` (DDI+DDD+número) e `CALLMEBOT_APIKEY`.
 - **Telegram (gratuito, mais estável):** `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID`.
 Sem secrets, nada é enviado. O log só mostra contagens. O GitHub pode atrasar o horário agendado em alguns minutos.
+
+## Resumo diário no WhatsApp (`resumo_diario.py`)
+Todo dia na atualização das 06:00 (Manaus) o GitHub manda para o seu WhatsApp o mesmo texto do botão "Resumo 14 dias" (zona urbana e zona rural em mensagens separadas, por bairro, com o tempo que falta para o prazo e o estado do bloqueio lido da planilha). Usa os mesmos secrets do aviso de notificação nova (`WHATSAPP_PHONE` + `CALLMEBOT_APIKEY`, ou `TELEGRAM_TOKEN` + `TELEGRAM_CHAT_ID`). Para testar na hora: Actions → Atualizar notificações → Run workflow → marque "Enviar o resumo de 14 dias agora". A execução do meio-dia não envia o resumo. O texto não aparece no log.
