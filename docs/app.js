@@ -1260,14 +1260,15 @@ function dadosRelatorio() {
     if (!b || b.status !== "feito") return;
     const rot = seDoBloqueio(b); if (!rot) return;
     const k = chaveRotuloSE(rot) || rot;
-    if (!porSemana.has(k)) porSemana.set(k, { rot, bloqueios: 0, bairros: new Set(), quart: 0, litros: 0, semInfo: 0 });
+    if (!porSemana.has(k)) porSemana.set(k, { rot, bloqueios: 0, bairros: new Set(), quart: 0, litros: 0, semInfo: 0, itens: [] });
     const o = porSemana.get(k);
-    o.bloqueios++; o.bairros.add(semAcento(r.bairro || "sem bairro"));
+    o.bloqueios++; o.bairros.add(semAcento(r.bairro || "sem bairro")); o.itens.push(r);
     if (b.quarteiroes === undefined || b.quarteiroes === "") o.semInfo++; else o.quart += Number(b.quarteiroes) || 0;
     o.litros += Number(b.litros) || 0;
   });
   return [...porSemana.entries()].sort((a, b) => b[0] - a[0]).map(([, o]) => o);
 }
+const relAbertas = new Set();
 function atualizarRelatorio() {
   const linhas = dadosRelatorio();
   $("relConta").textContent = linhas.length ? `${linhas.reduce((s, o) => s + o.bloqueios, 0)} bloqueios feitos` : "nenhum bloqueio feito";
@@ -1282,6 +1283,27 @@ function atualizarRelatorio() {
     [o.rot, o.bloqueios, o.bairros, o.quart, fmtNum(o.litros)].forEach((v, i) => { const td = tr.insertCell(); td.textContent = i === 2 && total ? "—" : v instanceof Set ? v.size : v; if (i) td.className = "num"; });
     if (o.semInfo) tr.cells[3].title = `${o.semInfo} bloqueio(s) desta semana foram marcados antes da pergunta de quarteirão e inseticida`;
     if (o.semInfo) tr.cells[3].textContent += " *";
+    if (total) return;
+    // clicar na semana mostra bairro, logradouro e nº de cada notificação bloqueada nela
+    const aberta = relAbertas.has(o.rot);
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "rel-semana"; btn.setAttribute("aria-expanded", aberta);
+    btn.textContent = o.rot;
+    tr.cells[0].textContent = ""; tr.cells[0].append(btn);
+    tr.classList.add("rel-linha");
+    const det = corpo.insertRow(); det.className = "rel-det"; det.hidden = !aberta;
+    const td = det.insertCell(); td.colSpan = 5;
+    const sub = document.createElement("table"); sub.className = "rel-sub";
+    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th></tr></thead>";
+    const sb = sub.createTBody();
+    o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
+      .forEach(r => { const x = sb.insertRow(); [r.bairro || "—", r.logradouro || "—", r.numero || "S/N"].forEach(v => { x.insertCell().textContent = v; }); });
+    td.append(sub);
+    btn.onclick = () => {
+      const abre = det.hidden; det.hidden = !abre;
+      abre ? relAbertas.add(o.rot) : relAbertas.delete(o.rot);
+      btn.setAttribute("aria-expanded", abre);
+    };
   };
   linhas.forEach(o => linha(o, false));
   linha({ rot: "Total", bloqueios: linhas.reduce((s, o) => s + o.bloqueios, 0), bairros: 0, quart: linhas.reduce((s, o) => s + o.quart, 0), litros: linhas.reduce((s, o) => s + o.litros, 0), semInfo: 0 }, true);
