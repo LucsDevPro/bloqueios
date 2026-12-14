@@ -854,3 +854,10 @@ table.rel-sub th.num,table.rel-sub td.num{text-align:right;font-variant-numeric:
 table.rel-sub td:last-child,table.rel-sub th:last-child{width:auto}
 table.rel-sub tfoot td{font-weight:800;color:var(--navy);background:var(--gelo);border-bottom:0;padding:8px}
 table.rel-sub{width:100%;max-width:760px}
+@media print{
+  .bol-org{font-weight:700;color:var(--azul);font-size:12px}
+  .boletim-doc td.n,.boletim-doc th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .boletim-doc tr.tot td{font-weight:800;background:#eef5f9}
+  .boletim-doc .rel-sem{break-inside:avoid;margin-top:10px}
+  .boletim-doc h2.sep{margin-top:18px}
+}

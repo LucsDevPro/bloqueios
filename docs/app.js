@@ -1332,3 +1332,39 @@ $("relCsv").onclick = () => {
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
   a.download = "relatorio-bloqueios.csv"; a.click(); URL.revokeObjectURL(a.href); aviso("CSV baixado");
 };
+
+// ---- Relatório semanal em PDF (impressão: "Salvar como PDF") ----
+function montarRelatorioPdf() {
+  const sem = dadosRelatorio();
+  if (!sem.length) return false;
+  const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const totB = sem.reduce((a, o) => a + o.bloqueios, 0), totQ = sem.reduce((a, o) => a + o.quart, 0), totL = sem.reduce((a, o) => a + o.litros, 0);
+  const resumo = `<table><thead><tr><th>Semana do bloqueio</th><th class="n">Quant. de bloqueio</th><th class="n">Quant. de bairros</th><th class="n">Quant. de quarteirão</th><th class="n">Inseticida aplicado (L)</th></tr></thead><tbody>
+    ${sem.map(o => `<tr><td>${esc(o.rot)}</td><td class="n">${o.bloqueios}</td><td class="n">${o.bairros.size}</td><td class="n">${o.quart}</td><td class="n">${fmtNum(o.litros)}</td></tr>`).join("")}
+    <tr class="tot"><td>Total</td><td class="n">${totB}</td><td class="n">—</td><td class="n">${totQ}</td><td class="n">${fmtNum(totL)}</td></tr></tbody></table>`;
+  const detalhe = sem.map(o => {
+    const linhas = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
+      .map(r => { const b = bloqueios[r.id] || {};
+        return `<tr><td>${esc(r.bairro || "—")}</td><td>${esc(r.logradouro || "—")}</td><td>${esc(r.numero || "S/N")}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
+    return `<section class="rel-sem"><h2>${esc(o.rot)} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} em ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}</h2>
+      <table><thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class="n">Quarteirões</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
+      <tr class="tot"><td colspan="3">Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
+  }).join("");
+  const el = document.createElement("div");
+  el.innerHTML = `
+    <header class="bol-topo"><img src="logo.png" alt="" onerror="this.remove()"><div>
+      <p class="bol-org">Prefeitura Municipal de Ponta Porã · Setor de endemias e vetores</p>
+      <h1>Relatório semanal de bloqueios</h1>
+      <p>Dengue e chikungunya · conta pela semana em que o bloqueio foi feito</p></div></header>
+    <h2>Resumo por semana</h2>${resumo}
+    <h2 class="sep">Bloqueios por semana</h2>${detalhe}
+    <footer>Gerado em ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Fonte: painel SINAN de Ponta Porã.${sem.some(o => o.semInfo) ? " Bloqueios marcados antes da pergunta de quarteirão e inseticida contam como zero." : ""}</footer>`;
+  $("boletimDoc").replaceChildren(...el.childNodes);
+  return true;
+}
+$("relPdf").onclick = () => {
+  if (!montarRelatorioPdf()) { aviso("Nenhum bloqueio feito ainda", "erro"); return; }
+  document.body.classList.add("imprimindo");
+  aviso("Na janela de impressão, escolha Salvar como PDF");
+  setTimeout(() => window.print(), 300);
+};
