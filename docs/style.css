@@ -850,3 +850,7 @@ table.rel-sub th{background:none;border-bottom:1px solid var(--linha);padding:6p
 table.rel-sub td{padding:6px 8px;border-bottom:1px solid #eaf1f6;text-align:left}
 table.rel-sub td:last-child,table.rel-sub th:last-child{width:70px}
 table.rel-sub td,table.rel-sub td:first-child{font-weight:500;color:var(--tinta)}
+table.rel-sub th.num,table.rel-sub td.num{text-align:right;font-variant-numeric:tabular-nums;width:auto}
+table.rel-sub td:last-child,table.rel-sub th:last-child{width:auto}
+table.rel-sub tfoot td{font-weight:800;color:var(--navy);background:var(--gelo);border-bottom:0;padding:8px}
+table.rel-sub{width:100%;max-width:760px}

@@ -1294,10 +1294,18 @@ function atualizarRelatorio() {
     const det = corpo.insertRow(); det.className = "rel-det"; det.hidden = !aberta;
     const td = det.insertCell(); td.colSpan = 5;
     const sub = document.createElement("table"); sub.className = "rel-sub";
-    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th></tr></thead>";
+    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class=\"num\">Quarteirões</th><th class=\"num\">Inseticida (L)</th></tr></thead>";
     const sb = sub.createTBody();
     o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
-      .forEach(r => { const x = sb.insertRow(); [r.bairro || "—", r.logradouro || "—", r.numero || "S/N"].forEach(v => { x.insertCell().textContent = v; }); });
+      .forEach(r => {
+        const bq = bloqueios[r.id] || {}, x = sb.insertRow();
+        const temQ = bq.quarteiroes !== undefined && bq.quarteiroes !== "", temL = bq.litros !== undefined && bq.litros !== "";
+        [r.bairro || "—", r.logradouro || "—", r.numero || "S/N", temQ ? bq.quarteiroes : "—", temL ? fmtNum(bq.litros) : "—"]
+          .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i > 2) c.className = "num"; });
+      });
+    const ft = sub.createTFoot().insertRow(); ft.className = "sub-total";
+    const c0 = ft.insertCell(); c0.colSpan = 3; c0.textContent = `Total da ${o.rot} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} · ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}`;
+    [o.quart, fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
     td.append(sub);
     btn.onclick = () => {
       const abre = det.hidden; det.hidden = !abre;
