@@ -62,42 +62,6 @@
     <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. Clique no mapa para usar a roda do mouse; no celular, dois dedos. Segue os filtros e o período escolhidos abaixo.</p>
   </section>
 
-  <section class="graficos" aria-label="Gráficos">
-    <article class="painel">
-      <h2>Casos por semana</h2>
-      <div class="barras-v" id="gSemana"></div>
-    </article>
-    <article class="painel">
-      <h2>Faixa etária</h2>
-      <div class="barras-h" id="gFaixa"></div>
-    </article>
-    <article class="painel">
-      <h2>Unidade de saúde</h2>
-      <div class="barras-h" id="gUnidade"></div>
-    </article>
-  </section>
-
-  <section class="painel alertas" id="alertas" aria-label="Alertas de agrupamento" hidden>
-    <h2>Alertas de agrupamento</h2>
-    <div class="seg" role="group" aria-label="Período dos alertas" id="alertaSeg">
-      <button type="button" data-a="30" class="ligado" aria-pressed="true">Últimos 30 dias</button>
-      <button type="button" data-a="total" aria-pressed="false">Total</button>
-    </div>
-    <p class="muted">Dois ou mais casos na mesma rua ou no mesmo bairro em até 7 dias.</p>
-    <div class="alerta-lista" id="alertaLista"></div>
-  </section>
-
-  <section class="painel bairros" id="bairrosBox" aria-label="Casos por bairro" hidden>
-    <h2 id="bairrosTitulo">Casos por bairro</h2>
-    <div class="seg" role="group" aria-label="Período dos casos por bairro" id="bairrosSeg">
-      <button type="button" data-b="semana" class="ligado" aria-pressed="true">Semana</button>
-      <button type="button" data-b="30" aria-pressed="false">Últimos 30 dias</button>
-      <button type="button" data-b="total" aria-pressed="false">Total</button>
-    </div>
-    <p class="muted" id="bairrosSub"></p>
-    <div class="blocos" id="bairrosBlocos"></div>
-  </section>
-
   <div class="sentinela" id="sentinela" aria-hidden="true"></div>
   <section class="barra" id="barra" aria-label="Busca e filtros">
     <input id="busca" type="search" placeholder="Buscar…" title="Buscar por nome, rua ou bairro" aria-label="Buscar">
@@ -158,16 +122,6 @@
     </div>
   </section>
 
-  <details class="painel relbox" id="relBox">
-    <summary><span>Relatório semanal de bloqueios</span><span class="conta" id="relConta"></span></summary>
-    <p class="muted">Conta pela semana em que o bloqueio foi feito, não pela semana da notificação.</p>
-    <div class="rolagem-rel"><table class="rel" id="relTabela"></table></div>
-    <div class="rel-acoes">
-      <button type="button" id="relCopiar" class="sec">Copiar relatório</button>
-      <button type="button" id="relCsv" class="sec">Baixar CSV</button>
-    </div>
-  </details>
-
   <section class="painel tabela-box" id="urbanaBox">
     <h2 class="tabela-titulo">Zona urbana <span class="conta" id="contUrbana"></span></h2>
     <div class="rolagem">
@@ -194,6 +148,52 @@
       </table>
     </div>
   </section>
+
+  <section class="graficos" aria-label="Gráficos">
+    <article class="painel">
+      <h2>Casos por semana</h2>
+      <div class="barras-v" id="gSemana"></div>
+    </article>
+    <article class="painel">
+      <h2>Faixa etária</h2>
+      <div class="barras-h" id="gFaixa"></div>
+    </article>
+    <article class="painel">
+      <h2>Unidade de saúde</h2>
+      <div class="barras-h" id="gUnidade"></div>
+    </article>
+  </section>
+
+  <section class="painel alertas" id="alertas" aria-label="Alertas de agrupamento" hidden>
+    <h2>Alertas de agrupamento</h2>
+    <div class="seg" role="group" aria-label="Período dos alertas" id="alertaSeg">
+      <button type="button" data-a="30" class="ligado" aria-pressed="true">Últimos 30 dias</button>
+      <button type="button" data-a="total" aria-pressed="false">Total</button>
+    </div>
+    <p class="muted">Dois ou mais casos na mesma rua ou no mesmo bairro em até 7 dias.</p>
+    <div class="alerta-lista" id="alertaLista"></div>
+  </section>
+
+  <section class="painel bairros" id="bairrosBox" aria-label="Casos por bairro" hidden>
+    <h2 id="bairrosTitulo">Casos por bairro</h2>
+    <div class="seg" role="group" aria-label="Período dos casos por bairro" id="bairrosSeg">
+      <button type="button" data-b="semana" class="ligado" aria-pressed="true">Semana</button>
+      <button type="button" data-b="30" aria-pressed="false">Últimos 30 dias</button>
+      <button type="button" data-b="total" aria-pressed="false">Total</button>
+    </div>
+    <p class="muted" id="bairrosSub"></p>
+    <div class="blocos" id="bairrosBlocos"></div>
+  </section>
+
+  <details class="painel relbox" id="relBox">
+    <summary><span>Relatório semanal de bloqueios</span><span class="conta" id="relConta"></span></summary>
+    <p class="muted">Conta pela semana em que o bloqueio foi feito, não pela semana da notificação.</p>
+    <div class="rolagem-rel"><table class="rel" id="relTabela"></table></div>
+    <div class="rel-acoes">
+      <button type="button" id="relCopiar" class="sec">Copiar relatório</button>
+      <button type="button" id="relCsv" class="sec">Baixar CSV</button>
+    </div>
+  </details>
 
   <div id="boletimDoc" class="boletim-doc" aria-hidden="true"></div>
 
