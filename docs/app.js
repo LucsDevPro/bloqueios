@@ -652,12 +652,13 @@ function atualizarCartoes(arr) {
   $("anelBloq").setAttribute("aria-label", `${pct}% dos bloqueios feitos`);
 }
 
+function inicioTxt() { const i = (window.PAINEL || {}).semanaInicial; return i ? ` Contagem a partir da SE ${i.semana}/${i.ano}.` : ""; }
 function subtitulo() {
   const comSemana = dados.filter(r => r.semana_epi);
   if (!comSemana.length) { $("subtitulo").textContent = "Notificações do SINAN"; return; }
   const ultima = semanaLabel(comSemana.reduce((a, b) => semanaChave(b) > semanaChave(a) ? b : a));
   const n = comSemana.filter(r => semanaLabel(r) === ultima).length;
-  $("subtitulo").textContent = `${n} ${n === 1 ? "notificação" : "notificações"} na ${ultima}, a semana mais recente.`;
+  $("subtitulo").textContent = `${n} ${n === 1 ? "notificação" : "notificações"} na ${ultima}, a semana mais recente.` + inicioTxt();
 }
 
 // ---- Gráficos (cada barra também funciona como filtro) ----
@@ -762,6 +763,11 @@ async function iniciar() {
     const res = await fetch("notificacoes.json");
     if (!res.ok) throw new Error(res.status);
     dados = await res.json();
+    const ini = (window.PAINEL || {}).semanaInicial;
+    if (ini) {   // ignora notificações de semanas anteriores à inicial
+      const corte = ini.ano * 100 + ini.semana;
+      dados = dados.filter(r => (r.ano_epi * 100 + r.semana_epi) >= corte);
+    }
     const lm = res.headers.get("last-modified");
     if (lm && !isNaN(new Date(lm))) {
       const d = new Date(lm);
