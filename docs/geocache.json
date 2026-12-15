@@ -116,6 +116,11 @@
 "lng": -55.6939459,
 "prec": "bairro"
 },
+"rua geovai|jd. america": {
+"lat": -22.5565554,
+"lng": -55.695412,
+"prec": "rua"
+},
 "rua glauber rocha|pq. dos ipes iii": {
 "lat": -22.4984485,
 "lng": -55.7386421,
@@ -152,6 +157,11 @@
 "lng": -55.6876588,
 "prec": "bairro"
 },
+"rua jorge roberto salomao|centro": {
+"lat": -22.526909,
+"lng": -55.730028,
+"prec": "rua"
+},
 "rua jose barros maciel|vl. maisa": {
 "lat": -22.4922572,
 "lng": -55.7217765,
@@ -162,6 +172,11 @@
 "lng": -55.6941354,
 "prec": "bairro"
 },
+"rua jose dourado de oliveira|res. ponta pora": {
+"lat": -22.5099998,
+"lng": -55.7261109,
+"prec": "bairro"
+},
 "rua julio toffolli|res. julia de oliveira": null,
 "rua linha brasil|linha brasil": null,
 "rua maria radeke bello|jd. ibirapuera": {
@@ -169,6 +184,7 @@
 "lng": -55.74215,
 "prec": "bairro"
 },
+"rua miss maria soares silva|flanboyant residencial park": null,
 "rua nelson monfort|bosque caranda": {
 "lat": -22.5023381,
 "lng": -55.7376766,
@@ -177,6 +193,11 @@
 "rua parecis|res. kamel saad": {
 "lat": -22.4884463,
 "lng": -55.735649,
+"prec": "rua"
+},
+"rua perdizes|ponta pora": {
+"lat": -22.5027637,
+"lng": -55.7322915,
 "prec": "rua"
 },
 "rua planalto central|jd. planalto": {
@@ -213,6 +234,11 @@
 "lat": -22.1963436,
 "lng": -55.5753393,
 "prec": "bairro"
+},
+"travessa alcides guimaraes|jd. universitario": {
+"lat": -22.574009,
+"lng": -55.6879183,
+"prec": "rua"
 },
 "travessa itamarati ii|rural": {
 "lat": -22.3859306,
