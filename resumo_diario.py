@@ -12,6 +12,7 @@ import requests
 import notificar
 
 ARQ = "docs/notificacoes.json"
+ESTADO = "docs/estado.json"   # só guarda a data do último resumo enviado
 DIAS_PRAZO = 14
 LIMITE = 1200   # caracteres por mensagem (o CallMeBot recusa textos muito longos)
 
@@ -88,9 +89,9 @@ def main():
     seco = "--seco" in sys.argv
     forcar = os.environ.get("RESUMO_FORCAR") == "true"
     h = hoje()
-    hora_utc = datetime.now(timezone.utc).hour
-    if not seco and not forcar and hora_utc >= 14:
-        print("Execução do meio-dia: o resumo diário já foi enviado de manhã."); return
+    estado = json.load(open(ESTADO, encoding="utf-8")) if os.path.exists(ESTADO) else {}
+    if not seco and not forcar and estado.get("resumo") == h.isoformat():
+        print("O resumo de hoje já foi enviado."); return
     regs = json.load(open(ARQ, encoding="utf-8"))
     try:
         bloq = ler_bloqueios()
@@ -102,10 +103,14 @@ def main():
     print(f"Resumo diário: {len(msgs)} mensagem(ns)")
     if seco:
         print("\n\n----\n".join(msgs)); return
+    enviadas = 0
     for i, m in enumerate(msgs, 1):
         topo = f"({i}/{len(msgs)}) " if len(msgs) > 1 else ""
-        notificar.enviar(topo + m)
+        enviadas += bool(notificar.enviar(topo + m))
         time.sleep(4)   # o CallMeBot limita mensagens em sequência
+    if enviadas:   # só marca como enviado se algum canal aceitou
+        estado["resumo"] = h.isoformat()
+        json.dump(estado, open(ESTADO, "w", encoding="utf-8"))
 
 if __name__ == "__main__":
     try: main()

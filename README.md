@@ -77,10 +77,10 @@ Casos com campo faltando entram com `revisar: true` e são tentados de novo na e
 **Logs:** só contagens; os logs do Actions de um repositório público são públicos.
 
 ## Avisos automáticos de notificação nova (`notificar.py`)
-A atualização roda todo dia às 06:00 e 12:00 (Manaus). Quando entra notificação nova, `notificar.py` manda um aviso (nome abreviado, doença, data, endereço) para o seu celular. Configure em *Settings → Secrets and variables → Actions* (nunca cole chaves no chat):
+A atualização roda 3 vezes por dia (cerca de 06h, 12h e 18h em Manaus). Quando entra notificação nova, `notificar.py` manda um aviso (nome abreviado, doença, data, endereço) para o seu celular. Configure em *Settings → Secrets and variables → Actions* (nunca cole chaves no chat):
 - **WhatsApp (CallMeBot, gratuito):** `WHATSAPP_PHONE` (DDI+DDD+número) e `CALLMEBOT_APIKEY`.
 - **Telegram (gratuito, mais estável):** `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID`.
 Sem secrets, nada é enviado. O log só mostra contagens. O GitHub pode atrasar o horário agendado em alguns minutos.
 
 ## Resumo diário no WhatsApp (`resumo_diario.py`)
-Todo dia na atualização das 06:00 (Manaus) o GitHub manda para o seu WhatsApp o mesmo texto do botão "Resumo 14 dias" (zona urbana e zona rural em mensagens separadas, por bairro, com o tempo que falta para o prazo e o estado do bloqueio lido da planilha). Usa os mesmos secrets do aviso de notificação nova (`WHATSAPP_PHONE` + `CALLMEBOT_APIKEY`, ou `TELEGRAM_TOKEN` + `TELEGRAM_CHAT_ID`). Para testar na hora: Actions → Atualizar notificações → Run workflow → marque "Enviar o resumo de 14 dias agora". A execução do meio-dia não envia o resumo. O texto não aparece no log.
+Na primeira atualização de cada dia (cerca de 06:00 em Manaus) o GitHub manda para o seu WhatsApp o mesmo texto do botão "Resumo 14 dias" (zona urbana e zona rural em mensagens separadas, por bairro, com o tempo que falta para o prazo e o estado do bloqueio lido da planilha). Usa os mesmos secrets do aviso de notificação nova (`WHATSAPP_PHONE` + `CALLMEBOT_APIKEY`, ou `TELEGRAM_TOKEN` + `TELEGRAM_CHAT_ID`). Para testar na hora: Actions → Atualizar notificações → Run workflow → marque "Enviar o resumo de 14 dias agora". Só envia uma vez por dia. O texto não aparece no log.

@@ -12,15 +12,40 @@ on:
         type: boolean
         default: false
   schedule:
-    # 10:00 e 16:00 UTC = 06:00 e 12:00 no horário de Manaus (UTC-4), todos os dias.
-    - cron: "0 10,16 * * *"
+    # O agendamento do GitHub atrasa ou pula horários marcados. Por isso o gatilho é de hora em hora
+    # e o job "decidir" só deixa rodar ~3 vezes por dia (cerca de 06h, 12h e 18h de Manaus).
+    - cron: "10 * * * *"
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: atualizar-painel
   cancel-in-progress: false
 jobs:
+  decidir:
+    runs-on: ubuntu-latest
+    outputs:
+      rodar: ${{ steps.gate.outputs.rodar }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          # horário de Manaus/Ponta Porã = UTC-4
+          HORA=$(( (10#$(date -u +%H) + 20) % 24 ))
+          if [ "$EVENTO" != "schedule" ]; then echo "rodar=true" >> "$GITHUB_OUTPUT"; echo "Disparo manual: roda."; exit 0; fi
+          ULT=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow processar.yml --status success --limit 1 --json createdAt -q '.[0].createdAt' || true)
+          if [ -n "$ULT" ]; then IDADE=$(( $(date -u +%s) - $(date -u -d "$ULT" +%s) )); else IDADE=999999; fi
+          echo "Hora local: ${HORA}h; última atualização há $((IDADE/60)) min."
+          if [ "$HORA" -ge 6 ] && [ "$HORA" -le 19 ] && [ "$IDADE" -ge 19800 ]; then
+            echo "rodar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rodar=false" >> "$GITHUB_OUTPUT"; echo "Ainda não é hora de atualizar."
+          fi
   atualizar:
+    needs: decidir
+    if: ${{ needs.decidir.outputs.rodar == 'true' }}
     runs-on: ubuntu-latest
     env:
       PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
@@ -78,7 +103,7 @@ jobs:
         run: |
           git config user.name "painel-sinan-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/notificacoes.json docs/geocache.json
+          git add docs/notificacoes.json docs/geocache.json docs/estado.json
           if git diff --cached --quiet; then
             echo "Sem mudanças."
           else
