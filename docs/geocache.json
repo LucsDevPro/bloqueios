@@ -61,6 +61,11 @@
 "lng": -55.6934783,
 "prec": "rua"
 },
+"rodovia ms 164|fazenda itamarati": {
+"lat": -22.1944609,
+"lng": -55.5831925,
+"prec": "rua"
+},
 "rodovia ms-164 km 45|fazenda itamarati": {
 "lat": -22.521831,
 "lng": -55.7390749,
@@ -228,6 +233,11 @@
 "rua vila secador trilho|rural": {
 "lat": -22.3859306,
 "lng": -55.687676,
+"prec": "bairro"
+},
+"rua zeferino davila monteiro|jd. marambaia": {
+"lat": -22.5608367,
+"lng": -55.6912771,
 "prec": "bairro"
 },
 "sitio assentamento itamarati|fetagri": {
