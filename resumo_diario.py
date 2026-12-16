@@ -12,6 +12,7 @@ import requests
 import notificar
 
 ARQ = "docs/notificacoes.json"
+TITULO = "\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖"   # espaços largos aproximam o centro (o WhatsApp não centraliza)
 ESTADO = "docs/estado.json"   # só guarda a data do último resumo enviado
 DIAS_PRAZO = 14
 LIMITE = 1200   # caracteres por mensagem (o CallMeBot recusa textos muito longos)
@@ -39,11 +40,11 @@ def motivo(b):
 def falta(r, b, h):
     st = (b or {}).get("status")
     if st == "feito":
-        return "Feito" + (f" em {dbr(b.get('data'))}" if b.get("data") else "") + (f" ({b['semana_feito']})" if b.get("semana_feito") else "")
+        return "✅ Feito" + (f" em {dbr(b.get('data'))}" if b.get("data") else "") + (f" ({b['semana_feito']})" if b.get("semana_feito") else "")
     resta = DIAS_PRAZO - (h - date.fromisoformat(r["data_notificacao"])).days
     venc = dbr((date.fromisoformat(r["data_notificacao"]) + timedelta(days=DIAS_PRAZO)).isoformat())[:5]
-    prazo = "ATENÇÃO: prazo vence hoje" if resta <= 0 else (f"ATENÇÃO: faltam {resta} {'dia' if resta == 1 else 'dias'} (vence {venc})" if resta <= 3 else f"faltam {resta} dias (vence {venc})")
-    base = f"Não feito. Motivo: {motivo(b)}" if st == "nao" else "Pendente"
+    prazo = "⚠️ prazo vence hoje" if resta <= 0 else (f"⚠️ faltam {resta} {'dia' if resta == 1 else 'dias'} (vence {venc})" if resta <= 3 else f"faltam {resta} dias (vence {venc})")
+    base = f"❌ Não feito. Motivo: {motivo(b)}" if st == "nao" else "⏳ Pendente"
     return f"{base} · {prazo}"
 
 def montar(regs, bloq, h, rural):
@@ -52,17 +53,17 @@ def montar(regs, bloq, h, rural):
     lista.sort(key=lambda r: ((r.get("bairro") or "~").lower(), r["data_notificacao"]))
     zona = "zona rural" if rural else "zona urbana"
     if not lista:
-        return [f"-------- MENSAGEM AUTOMÁTICA --------\n*Notificações dos últimos {DIAS_PRAZO} dias · {zona}*\nNenhuma notificação."]
+        return [TITULO + f"\n*Notificações dos últimos {DIAS_PRAZO} dias · {zona}*\nNenhuma notificação."]
     st = lambda r: (bloq.get(r["id"]) or {}).get("status")
     feitos = sum(st(r) == "feito" for r in lista); nao = sum(st(r) == "nao" for r in lista); pend = len(lista) - feitos - nao
     venc = sum(st(r) != "feito" and DIAS_PRAZO - (h - date.fromisoformat(r["data_notificacao"])).days <= 3 for r in lista)
     cont = Counter(r["doenca"] for r in lista)
     partes = [f"{n} {d.lower()}" for d, n in cont.items()]
-    cab = ["-------- MENSAGEM AUTOMÁTICA --------",
+    cab = [TITULO,
            f"*Notificações dos últimos {DIAS_PRAZO} dias · {zona}*",
            f"{len(lista)} {'caso' if len(lista) == 1 else 'casos'} ({', '.join(partes)})",
            f"Bloqueios: {feitos} feito{'s' if feitos != 1 else ''}, {nao} não feito{'s' if nao != 1 else ''}, {pend} pendente{'s' if pend != 1 else ''}"]
-    if venc: cab.append(f"ATENÇÃO: {venc} {'prazo vence' if venc == 1 else 'prazos vencem'} em até 3 dias")
+    if venc: cab.append(f"⚠️ {venc} {'prazo vence' if venc == 1 else 'prazos vencem'} em até 3 dias")
     blocos, atual, bairro, n = [], [], None, 0
     for r in lista:
         nb = r.get("bairro") or "Sem bairro"
@@ -70,7 +71,7 @@ def montar(regs, bloq, h, rural):
             if atual: blocos.append("\n".join(atual)); atual = []
             bairro = nb
             q = sum((x.get("bairro") or "Sem bairro") == nb for x in lista)
-            atual.append(f"*{nb}*"[:0] + f"*{nb}* ({q} {'caso' if q == 1 else 'casos'})")
+            atual.append(f"📍 *{nb}* ({q} {'caso' if q == 1 else 'casos'})")
         n += 1
         end = ", ".join(x for x in [r.get("logradouro"), r.get("numero")] if x) or "Endereço não lido"
         atual += [f"{n}) {r.get('nome_exibicao') or 'Nome não lido'}" + (f", {r['faixa_etaria']}" if r.get("faixa_etaria") else ""),
@@ -98,7 +99,7 @@ def main():
         bloq = ler_bloqueios()
     except Exception as e:
         print("Não consegui ler a planilha de bloqueios:", type(e).__name__)
-        if not seco: notificar.enviar("O resumo diário não foi enviado: não consegui ler a planilha de bloqueios hoje. Veja o painel.")
+        if not seco: notificar.enviar("⚠️ O resumo diário não foi enviado: não consegui ler a planilha de bloqueios hoje. Veja o painel.")
         return
     msgs = montar(regs, bloq, h, False) + montar(regs, bloq, h, True)
     print(f"Resumo diário: {len(msgs)} mensagem(ns)")
