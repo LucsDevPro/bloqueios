@@ -898,6 +898,7 @@ function montarResumo() {
   const vencendo = lista.filter(r => estadoBloq(r) !== "feito" && DIAS_PRAZO - diasDesde(r.data_notificacao) <= 3).length;
   const linhas = [
     "-------- MENSAGEM AUTOMÁTICA --------",
+    "\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖",
     `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
     `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
     `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
