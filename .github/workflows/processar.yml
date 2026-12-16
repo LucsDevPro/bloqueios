@@ -77,7 +77,14 @@ jobs:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
           PORTAL_MODO: ${{ inputs.modo_portal || 'sincronizar' }}
-        run: python portal_sync.py
+        run: |
+          # o portal às vezes demora a responder: até 3 tentativas, com pausa entre elas
+          for i in 1 2 3; do
+            python portal_sync.py && exit 0
+            echo "Tentativa $i falhou."
+            [ "$i" -lt 3 ] && sleep 120
+          done
+          exit 1
       - name: Localizar ruas no mapa
         if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: python geocodificar.py
