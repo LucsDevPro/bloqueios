@@ -70,7 +70,7 @@ async function enviarFila(notificar = false) {
       await postar({ id, paciente: r ? r.nome_exibicao : "", bairro: r ? r.bairro : "", logradouro: r ? r.logradouro : "",
         numero: r ? r.numero : "", semana: r ? semanaLabel(r) : "", unidade: r ? r.unidade : "",
         status: b.status || "", motivo: b.motivo || "", outro: b.outro || "", data: b.data || "",
-        semana_feito: b.semana_feito || "", quarteiroes: b.quarteiroes ?? "", litros: b.litros ?? "" });
+        semana_feito: b.semana_feito || "", quarteiroes: b.quarteiroes ?? "", imoveis: b.imoveis ?? "", litros: b.litros ?? "" });
       fila = fila.filter(x => x !== id); salvarFila();
     } catch (e) { falhou = true; break; }
   }
@@ -102,6 +102,7 @@ async function carregarBloqueios() {
     const local = bloqueios;
     Object.values(remoto).forEach(b => {   // a planilha devolve texto: volta para número
       if (b.quarteiroes !== undefined && b.quarteiroes !== "") b.quarteiroes = Number(String(b.quarteiroes).replace(",", "."));
+      if (b.imoveis !== undefined && b.imoveis !== "") b.imoveis = Number(String(b.imoveis).replace(",", "."));
       if (b.litros !== undefined && b.litros !== "") b.litros = Number(String(b.litros).replace(",", "."));
     });
     bloqueios = remoto;
@@ -129,6 +130,7 @@ function textoBloq(r) {
   const b = bloqueios[r.id] || {};
   if (b.status === "feito") {
     const d = [b.data ? "em " + dataBR(b.data) : "", b.semana_feito || "", b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes + " quart." : "",
+      b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis + (Number(b.imoveis) === 1 ? " imóvel" : " imóveis") : "",
       b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) + " L" : ""].filter(Boolean);
     return "Feito" + (d.length ? " " + d.join(" · ") : "");
   }
@@ -1246,6 +1248,7 @@ function perguntarFeito(r) {
   if (![...sel.options].some(o => o.value === atual)) sel.append(new Option(atual, atual));
   sel.value = atual;
   $("feitoQuart").value = b.quarteiroes ?? "";
+  $("feitoImoveis").value = b.imoveis ?? "";
   $("feitoLitros").value = b.litros !== undefined && b.litros !== "" ? String(b.litros).replace(".", ",") : "";
   $("feitoQuem").textContent = `${r.nome_exibicao || "Notificação"} · ${[r.logradouro, r.numero, r.bairro].filter(Boolean).join(", ")}`;
   $("feitoErro").hidden = true;
@@ -1258,9 +1261,11 @@ $("feitoForm").addEventListener("submit", ev => {
   const q = $("feitoQuart").value.trim(), l = $("feitoLitros").value.trim().replace(",", ".");
   const erro = t => { $("feitoErro").textContent = t; $("feitoErro").hidden = false; };
   if (!/^\d+$/.test(q)) return erro("Informe a quantidade de quarteirões (número inteiro, pode ser 0).");
+  const im = $("feitoImoveis").value.trim();
+  if (!/^\d+$/.test(im)) return erro("Informe o número de imóveis tratados (número inteiro, pode ser 0).");
   if (!/^\d+(\.\d+)?$/.test(l)) return erro("Informe o inseticida aplicado em litros (ex.: 1,5).");
   const antes = bloqueios[feitoAlvo.id] || {};
-  gravarBloqueio(feitoAlvo, { status: "feito", data: antes.data || hojeISO(), semana_feito: $("feitoSemana").value, quarteiroes: Number(q), litros: Number(l) });
+  gravarBloqueio(feitoAlvo, { status: "feito", data: antes.data || hojeISO(), semana_feito: $("feitoSemana").value, quarteiroes: Number(q), imoveis: Number(im), litros: Number(l) });
   dlg.close();
 });
 
@@ -1272,10 +1277,11 @@ function dadosRelatorio() {
     if (!b || b.status !== "feito") return;
     const rot = seDoBloqueio(b); if (!rot) return;
     const k = chaveRotuloSE(rot) || rot;
-    if (!porSemana.has(k)) porSemana.set(k, { rot, bloqueios: 0, bairros: new Set(), quart: 0, litros: 0, semInfo: 0, itens: [] });
+    if (!porSemana.has(k)) porSemana.set(k, { rot, bloqueios: 0, bairros: new Set(), quart: 0, imov: 0, litros: 0, semInfo: 0, semInfoI: 0, itens: [] });
     const o = porSemana.get(k);
     o.bloqueios++; o.bairros.add(semAcento(r.bairro || "sem bairro")); o.itens.push(r);
     if (b.quarteiroes === undefined || b.quarteiroes === "") o.semInfo++; else o.quart += Number(b.quarteiroes) || 0;
+    if (b.imoveis === undefined || b.imoveis === "") o.semInfoI++; else o.imov += Number(b.imoveis) || 0;
     o.litros += Number(b.litros) || 0;
   });
   return [...porSemana.entries()].sort((a, b) => b[0] - a[0]).map(([, o]) => o);
@@ -1285,16 +1291,17 @@ function atualizarRelatorio() {
   const linhas = dadosRelatorio();
   $("relConta").textContent = linhas.length ? `${linhas.reduce((s, o) => s + o.bloqueios, 0)} bloqueios feitos` : "nenhum bloqueio feito";
   const t = $("relTabela"); t.innerHTML = "";
-  const cab = ["Semana do bloqueio", "Quant. de bloqueio", "Quant. de bairros", "Quant. de quarteirão", "Inseticida aplicado (L)"];
+  const cab = ["Semana do bloqueio", "Quant. de bloqueio", "Quant. de bairros", "Quant. de quarteirão", "Imóveis tratados", "Inseticida aplicado (L)"];
   const thead = t.createTHead().insertRow();
   cab.forEach((c, i) => { const th = document.createElement("th"); th.textContent = c; if (i) th.className = "num"; thead.append(th); });
   const corpo = t.createTBody();
-  if (!linhas.length) { const td = corpo.insertRow().insertCell(); td.colSpan = 5; td.className = "vazio"; td.textContent = "Quando um bloqueio for marcado como feito, ele entra aqui."; return; }
+  if (!linhas.length) { const td = corpo.insertRow().insertCell(); td.colSpan = 6; td.className = "vazio"; td.textContent = "Quando um bloqueio for marcado como feito, ele entra aqui."; return; }
   const linha = (o, total) => {
     const tr = corpo.insertRow(); if (total) tr.className = "total";
-    [o.rot, o.bloqueios, o.bairros, o.quart, fmtNum(o.litros)].forEach((v, i) => { const td = tr.insertCell(); td.textContent = i === 2 && total ? "—" : v instanceof Set ? v.size : v; if (i) td.className = "num"; });
+    [o.rot, o.bloqueios, o.bairros, o.quart, o.imov, fmtNum(o.litros)].forEach((v, i) => { const td = tr.insertCell(); td.textContent = i === 2 && total ? "—" : v instanceof Set ? v.size : v; if (i) td.className = "num"; });
     if (o.semInfo) tr.cells[3].title = `${o.semInfo} bloqueio(s) desta semana foram marcados antes da pergunta de quarteirão e inseticida`;
     if (o.semInfo) tr.cells[3].textContent += " *";
+    if (o.semInfoI) { tr.cells[4].title = `${o.semInfoI} bloqueio(s) desta semana foram marcados antes da pergunta de imóveis tratados`; tr.cells[4].textContent += " *"; }
     if (total) return;
     // clicar na semana mostra bairro, logradouro e nº de cada notificação bloqueada nela
     const aberta = relAbertas.has(o.rot);
@@ -1304,20 +1311,20 @@ function atualizarRelatorio() {
     tr.cells[0].textContent = ""; tr.cells[0].append(btn);
     tr.classList.add("rel-linha");
     const det = corpo.insertRow(); det.className = "rel-det"; det.hidden = !aberta;
-    const td = det.insertCell(); td.colSpan = 5;
+    const td = det.insertCell(); td.colSpan = 6;
     const sub = document.createElement("table"); sub.className = "rel-sub";
-    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class=\"num\">Quarteirões</th><th class=\"num\">Inseticida (L)</th></tr></thead>";
+    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class=\"num\">Quarteirões</th><th class=\"num\">Imóveis tratados</th><th class=\"num\">Inseticida (L)</th></tr></thead>";
     const sb = sub.createTBody();
     o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
       .forEach(r => {
         const bq = bloqueios[r.id] || {}, x = sb.insertRow();
-        const temQ = bq.quarteiroes !== undefined && bq.quarteiroes !== "", temL = bq.litros !== undefined && bq.litros !== "";
-        [r.bairro || "—", r.logradouro || "—", r.numero || "S/N", temQ ? bq.quarteiroes : "—", temL ? fmtNum(bq.litros) : "—"]
+        const temQ = bq.quarteiroes !== undefined && bq.quarteiroes !== "", temI = bq.imoveis !== undefined && bq.imoveis !== "", temL = bq.litros !== undefined && bq.litros !== "";
+        [r.bairro || "—", r.logradouro || "—", r.numero || "S/N", temQ ? bq.quarteiroes : "—", temI ? bq.imoveis : "—", temL ? fmtNum(bq.litros) : "—"]
           .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i > 2) c.className = "num"; });
       });
     const ft = sub.createTFoot().insertRow(); ft.className = "sub-total";
     const c0 = ft.insertCell(); c0.colSpan = 3; c0.textContent = `Total da ${o.rot} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} · ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}`;
-    [o.quart, fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
+    [o.quart, o.imov, fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
     td.append(sub);
     btn.onclick = () => {
       const abre = det.hidden; det.hidden = !abre;
@@ -1326,20 +1333,20 @@ function atualizarRelatorio() {
     };
   };
   linhas.forEach(o => linha(o, false));
-  linha({ rot: "Total", bloqueios: linhas.reduce((s, o) => s + o.bloqueios, 0), bairros: 0, quart: linhas.reduce((s, o) => s + o.quart, 0), litros: linhas.reduce((s, o) => s + o.litros, 0), semInfo: 0 }, true);
-  if (linhas.some(o => o.semInfo)) { const tr = corpo.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.className = "nota"; td.textContent = "* Inclui bloqueios marcados antes de existir a pergunta de quarteirão e inseticida (contam como zero). Clique em \"Feito em…\" na linha da notificação para completar."; }
+  linha({ rot: "Total", bloqueios: linhas.reduce((s, o) => s + o.bloqueios, 0), bairros: 0, quart: linhas.reduce((s, o) => s + o.quart, 0), imov: linhas.reduce((s, o) => s + o.imov, 0), litros: linhas.reduce((s, o) => s + o.litros, 0), semInfo: 0, semInfoI: 0 }, true);
+  if (linhas.some(o => o.semInfo || o.semInfoI)) { const tr = corpo.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = "nota"; td.textContent = "* Inclui bloqueios marcados antes de existir a pergunta de quarteirão, imóveis e inseticida (contam como zero). Clique em \"Feito em…\" na linha da notificação para completar."; }
 }
 $("relCopiar").onclick = async () => {
   const l = dadosRelatorio();
   if (!l.length) return aviso("Nenhum bloqueio feito ainda", "erro");
   const txt = ["*Relatório semanal de bloqueios*", "(pela semana em que o bloqueio foi feito)", "",
-    ...l.flatMap(o => [`*${o.rot}*`, `Bloqueios: ${o.bloqueios} · Bairros: ${o.bairros.size} · Quarteirões: ${o.quart} · Inseticida: ${fmtNum(o.litros)} L`, ""])].join("\n").trim();
+    ...l.flatMap(o => [`*${o.rot}*`, `Bloqueios: ${o.bloqueios} · Bairros: ${o.bairros.size} · Quarteirões: ${o.quart} · Imóveis tratados: ${o.imov} · Inseticida: ${fmtNum(o.litros)} L`, ""])].join("\n").trim();
   try { await navigator.clipboard.writeText(txt); aviso("Relatório copiado"); } catch (e) { aviso("Não foi possível copiar", "erro"); }
 };
 $("relCsv").onclick = () => {
   const l = dadosRelatorio();
-  const csv = [["semana do bloqueio", "quant. de bloqueio", "quant. de bairros", "quant. de quarteirao", "inseticida aplicado (L)"].join(";"),
-    ...l.map(o => [o.rot, o.bloqueios, o.bairros.size, o.quart, String(o.litros).replace(".", ",")].join(";"))].join("\n");
+  const csv = [["semana do bloqueio", "quant. de bloqueio", "quant. de bairros", "quant. de quarteirao", "imoveis tratados", "inseticida aplicado (L)"].join(";"),
+    ...l.map(o => [o.rot, o.bloqueios, o.bairros.size, o.quart, o.imov, String(o.litros).replace(".", ",")].join(";"))].join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
   a.download = "relatorio-bloqueios.csv"; a.click(); URL.revokeObjectURL(a.href); aviso("CSV baixado");
@@ -1350,17 +1357,17 @@ function montarRelatorioPdf() {
   const sem = dadosRelatorio();
   if (!sem.length) return false;
   const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const totB = sem.reduce((a, o) => a + o.bloqueios, 0), totQ = sem.reduce((a, o) => a + o.quart, 0), totL = sem.reduce((a, o) => a + o.litros, 0);
-  const resumo = `<table><thead><tr><th>Semana do bloqueio</th><th class="n">Quant. de bloqueio</th><th class="n">Quant. de bairros</th><th class="n">Quant. de quarteirão</th><th class="n">Inseticida aplicado (L)</th></tr></thead><tbody>
-    ${sem.map(o => `<tr><td>${esc(o.rot)}</td><td class="n">${o.bloqueios}</td><td class="n">${o.bairros.size}</td><td class="n">${o.quart}</td><td class="n">${fmtNum(o.litros)}</td></tr>`).join("")}
-    <tr class="tot"><td>Total</td><td class="n">${totB}</td><td class="n">—</td><td class="n">${totQ}</td><td class="n">${fmtNum(totL)}</td></tr></tbody></table>`;
+  const totB = sem.reduce((a, o) => a + o.bloqueios, 0), totQ = sem.reduce((a, o) => a + o.quart, 0), totI = sem.reduce((a, o) => a + o.imov, 0), totL = sem.reduce((a, o) => a + o.litros, 0);
+  const resumo = `<table><thead><tr><th>Semana do bloqueio</th><th class="n">Quant. de bloqueio</th><th class="n">Quant. de bairros</th><th class="n">Quant. de quarteirão</th><th class="n">Imóveis tratados</th><th class="n">Inseticida aplicado (L)</th></tr></thead><tbody>
+    ${sem.map(o => `<tr><td>${esc(o.rot)}</td><td class="n">${o.bloqueios}</td><td class="n">${o.bairros.size}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td class="n">${fmtNum(o.litros)}</td></tr>`).join("")}
+    <tr class="tot"><td>Total</td><td class="n">${totB}</td><td class="n">—</td><td class="n">${totQ}</td><td class="n">${totI}</td><td class="n">${fmtNum(totL)}</td></tr></tbody></table>`;
   const detalhe = sem.map(o => {
     const linhas = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
       .map(r => { const b = bloqueios[r.id] || {};
-        return `<tr><td>${esc(r.bairro || "—")}</td><td>${esc(r.logradouro || "—")}</td><td>${esc(r.numero || "S/N")}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
+        return `<tr><td>${esc(r.bairro || "—")}</td><td>${esc(r.logradouro || "—")}</td><td>${esc(r.numero || "S/N")}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
     return `<section class="rel-sem"><h2>${esc(o.rot)} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} em ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}</h2>
-      <table><thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class="n">Quarteirões</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
-      <tr class="tot"><td colspan="3">Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
+      <table><thead><tr><th>Bairro</th><th>Logradouro</th><th>Nº</th><th class="n">Quarteirões</th><th class="n">Imóveis tratados</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
+      <tr class="tot"><td colspan="3">Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
   }).join("");
   const el = document.createElement("div");
   el.innerHTML = `
