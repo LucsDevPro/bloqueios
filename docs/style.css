@@ -861,3 +861,10 @@ table.rel-sub{width:100%;max-width:760px}
   .boletim-doc .rel-sem{break-inside:avoid;margin-top:10px}
   .boletim-doc h2.sep{margin-top:18px}
 }
+
+/* Botões do WhatsApp em verde */
+.barra #resumoBtn,#enviarWpp,.wpp{background:linear-gradient(135deg,#1fa855,#25d366);color:#fff;border:0;font-weight:800;box-shadow:0 4px 12px -5px rgba(31,168,85,.8)}
+.barra #resumoBtn:hover,#enviarWpp:hover,.wpp:hover{background:linear-gradient(135deg,#178a45,#1fa855);box-shadow:0 6px 16px -6px rgba(31,168,85,.9)}
+.barra #resumoBtn::before,#enviarWpp::before,.wpp::before{content:"";display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-3px;background:#fff;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20.5 3.5A11.8 11.8 0 0 0 12 0 11.9 11.9 0 0 0 1.7 17.8L0 24l6.4-1.7A11.9 11.9 0 0 0 12 24a11.9 11.9 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4A9.9 9.9 0 1 1 12 21.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6a.7.7 0 0 0 0-.7l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.400 14.700 14.700 0 0 0 5.700 5c2.100.9 2.900.9 3.400.8a2.900 2.900 0 0 0 1.900-1.300 2.300 2.300 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z'/></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20.5 3.5A11.8 11.8 0 0 0 12 0 11.9 11.9 0 0 0 1.7 17.8L0 24l6.4-1.7A11.9 11.9 0 0 0 12 24a11.9 11.9 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4A9.9 9.9 0 1 1 12 21.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6a.7.7 0 0 0 0-.7l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.400 14.700 14.700 0 0 0 5.700 5c2.100.9 2.900.9 3.400.8a2.900 2.900 0 0 0 1.900-1.300 2.300 2.300 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z'/></svg>") center/contain no-repeat}
