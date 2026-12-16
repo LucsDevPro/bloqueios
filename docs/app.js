@@ -942,13 +942,18 @@ $("resumoBtn").onclick = () => {
 ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca", "soRevisar"].forEach(id =>
   $(id).addEventListener("input", () => { if (!$("resumoBox").hidden) atualizarResumo(); }));
 
-$("enviarWpp").onclick = () => {
+$("enviarWpp").onclick = async () => {
   const texto = $("resumoTexto").value.trim();
   if (!texto) return;
-  const url = "https://wa.me/?text=" + encodeURIComponent(texto);
+  const celular = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+  // No computador o link wa.me abre o app do WhatsApp, que perde os emojis; o WhatsApp Web mantém.
+  const url = (celular ? "https://wa.me/?text=" : "https://web.whatsapp.com/send?text=") + encodeURIComponent(texto);
   if (url.length > 6000) {
     $("resumoDica").textContent = "Texto muito longo para o link do WhatsApp. Use 'Copiar texto' e cole na conversa.";
     return;
+  }
+  if (!celular) {   // cópia de segurança: se faltar algum emoji, é só colar (Ctrl+V) na conversa
+    try { await navigator.clipboard.writeText(texto); $("resumoDica").textContent = "Texto copiado também. Se faltar algum emoji no WhatsApp, apague a mensagem e cole com Ctrl+V."; } catch (e) {}
   }
   window.open(url, "_blank", "noopener");
 };
