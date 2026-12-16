@@ -19,7 +19,7 @@ def ids_antes():
         return None
 
 def montar(novas):
-    linhas = [f"🦟 {len(novas)} nova(s) notificação(ões) de dengue/chikungunya"]
+    linhas = [f"-------- MENSAGEM AUTOMÁTICA --------\n{len(novas)} nova(s) notificação(ões) de dengue/chikungunya"]
     for r in novas[:MAX_DETALHE]:
         end = ", ".join(x for x in [r.get("logradouro"), r.get("numero"), r.get("bairro")] if x)
         d = r.get("data_notificacao") or ""

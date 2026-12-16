@@ -146,9 +146,9 @@ function motivoBloq(r) {
 }
 function bloqResumo(r) {
   const b = bloqueios[r.id] || {};
-  if (b.status === "feito") return "✅ Feito" + (b.data ? " em " + dataBR(b.data) : "") + (b.semana_feito ? " (" + b.semana_feito + ")" : "");
-  if (b.status === "nao") return "❌ Não feito. Motivo: " + motivoBloq(r);
-  return "⏳ Pendente";
+  if (b.status === "feito") return "Feito" + (b.data ? " em " + dataBR(b.data) : "") + (b.semana_feito ? " (" + b.semana_feito + ")" : "");
+  if (b.status === "nao") return "Não feito. Motivo: " + motivoBloq(r);
+  return "Pendente";
 }
 const hojeISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -864,8 +864,8 @@ function faltaResumo(r) {
   const b = estadoBloq(r);
   if (b === "feito") return bloqResumo(r);
   const resta = DIAS_PRAZO - diasDesde(r.data_notificacao), venc = dataBR(somaDias(r.data_notificacao, DIAS_PRAZO)).slice(0, 5);
-  const prazo = resta <= 0 ? "⚠️ prazo vence hoje" : resta <= 3 ? `⚠️ faltam ${resta} ${resta === 1 ? "dia" : "dias"} (vence ${venc})` : `faltam ${resta} dias (vence ${venc})`;
-  return (b === "nao" ? bloqResumo(r) : "⏳ Pendente") + " · " + prazo;
+  const prazo = resta <= 0 ? "ATENÇÃO: prazo vence hoje" : resta <= 3 ? `ATENÇÃO: faltam ${resta} ${resta === 1 ? "dia" : "dias"} (vence ${venc})` : `faltam ${resta} dias (vence ${venc})`;
+  return (b === "nao" ? bloqResumo(r) : "Pendente") + " · " + prazo;
 }
 function atualizarBotoesZona() {
   const base = baseResumo();
@@ -897,11 +897,12 @@ function montarResumo() {
   const pendentes = lista.length - feitos - naoFeitos;
   const vencendo = lista.filter(r => estadoBloq(r) !== "feito" && DIAS_PRAZO - diasDesde(r.data_notificacao) <= 3).length;
   const linhas = [
+    "-------- MENSAGEM AUTOMÁTICA --------",
     `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
     `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
     `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
-    ...(vencendo ? [`⚠️ ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
-    ...agrupamentosDaLista(lista).map(t => `🔔 Agrupamento: ${t}`),
+    ...(vencendo ? [`ATENÇÃO: ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
+    ...agrupamentosDaLista(lista).map(t => `Agrupamento: ${t}`),
     ...(naoFeitos ? [`Motivos de não feito: ${[...contar(lista.filter(r => estadoBloq(r) === "nao"), motivoBloq)].map(([m, n]) => `${m} (${n})`).join(", ")}`] : []),
     "",
   ];
@@ -911,7 +912,7 @@ function montarResumo() {
     if (nomeB !== bairro) {
       bairro = nomeB;
       const q = lista.filter(x => (x.bairro || "Sem bairro") === bairro).length;
-      linhas.push(`📍 *${bairro}* (${q} ${q === 1 ? "caso" : "casos"})`);
+      linhas.push(`*${bairro}* (${q} ${q === 1 ? "caso" : "casos"})`);
     }
     const endereco = [r.logradouro, r.numero].filter(Boolean).join(", ");
     linhas.push(
