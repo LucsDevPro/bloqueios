@@ -1334,6 +1334,12 @@ const relAbertas = new Set();
 const relSel = new Set();   // notificações marcadas para copiar o endereço
 const ruaNum = r => `${r.logradouro || "—"}, ${r.numero || "S/N"}`;
 const linhaEndereco = r => [ruaNum(r), r.bairro].filter(Boolean).join(" - ");   // "Rua X, 83 - Bairro Y"
+// linha completa (separada por tab: cola em colunas no Excel/Planilhas): endereço, quarteirões, imóveis, inseticida
+const CAB_COPIA = ["Endereço", "Quarteirões", "Imóveis tratados", "Inseticida (L)"];
+const valorOuVazio = (v, f = x => x) => (v === undefined || v === "" ? "" : f(v));
+const linhaCompleta = r => { const b = bloqueios[r.id] || {};
+  return [linhaEndereco(r), valorOuVazio(b.quarteiroes), valorOuVazio(b.imoveis), valorOuVazio(b.litros, fmtNum)].join("\t"); };
+const blocoCompleto = lista => [CAB_COPIA.join("\t"), ...lista.map(linhaCompleta)].join("\n");
 async function copiarTexto(txt, ok) {
   try { await navigator.clipboard.writeText(txt); aviso(ok); }
   catch (e) { aviso("Não foi possível copiar", "erro"); }
@@ -1391,8 +1397,8 @@ function atualizarRelatorio() {
         .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i) c.className = "num"; });
       const cc = x.insertCell(); cc.className = "cp";
       const bt = document.createElement("button"); bt.type = "button"; bt.className = "rel-copiar";
-      bt.textContent = "Copiar"; bt.title = "Copiar: " + linhaEndereco(r);
-      bt.onclick = () => copiarTexto(linhaEndereco(r), "Endereço copiado");
+      bt.textContent = "Copiar"; bt.title = "Copiar a linha: " + linhaEndereco(r);
+      bt.onclick = () => copiarTexto(linhaCompleta(r), "Linha copiada");
       cc.append(bt);
     });
     const ft = sub.createTFoot().insertRow(); ft.className = "sub-total";
@@ -1403,8 +1409,8 @@ function atualizarRelatorio() {
       caixas.forEach(([r, cx]) => { cx.checked = ev.target.checked; ev.target.checked ? relSel.add(r.id) : relSel.delete(r.id); });
       atualizaSel();
     };
-    bSel.onclick = () => { const m = marcados(); copiarTexto(m.map(linhaEndereco).join("\n"), `${m.length} ${m.length === 1 ? "endereço copiado" : "endereços copiados"}`); };
-    bTodos.onclick = () => copiarTexto(ordenados.map(linhaEndereco).join("\n"), `${ordenados.length} ${ordenados.length === 1 ? "endereço copiado" : "endereços copiados"}`);
+    bSel.onclick = () => { const m = marcados(); copiarTexto(blocoCompleto(m), `${m.length} ${m.length === 1 ? "linha copiada" : "linhas copiadas"}`); };
+    bTodos.onclick = () => copiarTexto(blocoCompleto(ordenados), `${ordenados.length} ${ordenados.length === 1 ? "linha copiada" : "linhas copiadas"}`);
     barra.append(info, bSel, bTodos);
     atualizaSel();
     td.append(barra, sub);
