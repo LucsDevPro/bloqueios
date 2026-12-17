@@ -1334,11 +1334,19 @@ const relAbertas = new Set();
 const relSel = new Set();   // notificações marcadas para copiar o endereço
 const ruaNum = r => `${r.logradouro || "—"}, ${r.numero || "S/N"}`;
 const linhaEndereco = r => [ruaNum(r), r.bairro].filter(Boolean).join(" - ");   // "Rua X, 83 - Bairro Y"
-// linha completa (separada por tab: cola em colunas no Excel/Planilhas): endereço, quarteirões, imóveis, inseticida
-const CAB_COPIA = ["Endereço", "Quarteirões", "Imóveis tratados", "Inseticida (L)"];
+// linha completa para colar em planilha (colunas separadas por tab), no formato do relatório de campo
+const PROFISSIONAIS = 10;   // sempre 10
+const CAB_COPIA = ["Endereço", "Nº de quarteirões trabalhados", "Nº de imóveis trabalhados", "Profissionais envolvidos",
+  "Consumo de Inseticida (calda) litros/hect", "Data de realização da atividade"];
 const valorOuVazio = (v, f = x => x) => (v === undefined || v === "" ? "" : f(v));
+// data do lançamento quando ela cai na semana informada; senão (ou sem data) a semana do bloqueio
+const dataOuSemana = b => {
+  const sem = seDoBloqueio(b);
+  if (b.data && (!b.semana_feito || rotuloSE(seDe(b.data)) === b.semana_feito)) return dataBR(b.data);
+  return sem;
+};
 const linhaCompleta = r => { const b = bloqueios[r.id] || {};
-  return [linhaEndereco(r), valorOuVazio(b.quarteiroes), valorOuVazio(b.imoveis), valorOuVazio(b.litros, fmtNum)].join("\t"); };
+  return [linhaEndereco(r), valorOuVazio(b.quarteiroes), valorOuVazio(b.imoveis), PROFISSIONAIS, valorOuVazio(b.litros, fmtNum), dataOuSemana(b)].join("\t"); };
 const blocoCompleto = lista => [CAB_COPIA.join("\t"), ...lista.map(linhaCompleta)].join("\n");
 async function copiarTexto(txt, ok) {
   try { await navigator.clipboard.writeText(txt); aviso(ok); }
