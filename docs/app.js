@@ -52,17 +52,23 @@ const salvarFila = () => { try { localStorage.setItem(CHAVE_FILA, JSON.stringify
 
 function avisoSync(texto) { const el = $("sync"); if (el) el.textContent = texto; }
 
+// ---- PIN de quem lança os bloqueios (conferido pela planilha; veja apps-script/Code.gs) ----
+const CHAVE_PIN = "painel_sinan_pin_v1";
+let pinExigido = false;
+const lerPin = () => { try { return JSON.parse(localStorage.getItem(CHAVE_PIN) || "null"); } catch (e) { return null; } };
+const guardarPin = v => { try { v ? localStorage.setItem(CHAVE_PIN, JSON.stringify(v)) : localStorage.removeItem(CHAVE_PIN); } catch (e) {} };
+const quemLanca = () => { const p = lerPin(); return p && p.nome ? ` Lançando como ${p.nome}.` : ""; };
 async function postar(corpo) {
   // text/plain evita a verificação prévia (CORS) que o Apps Script não responde.
   const res = await fetch(API.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ chave: API.chave, ...corpo }) });
+    body: JSON.stringify({ chave: API.chave, pin: (lerPin() || {}).pin || "", ...corpo }) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.erro || "erro");
 }
 
 async function enviarFila(notificar = false) {
   if (!API.url) return;
-  let falhou = false;
+  let falhou = false, semPin = false;
   for (const id of [...fila]) {
     const r = dados.find(x => x.id === id);
     const b = bloqueios[id] || {};
@@ -72,15 +78,49 @@ async function enviarFila(notificar = false) {
         status: b.status || "", motivo: b.motivo || "", outro: b.outro || "", data: b.data || "",
         semana_feito: b.semana_feito || "", quarteiroes: b.quarteiroes ?? "", imoveis: b.imoveis ?? "", litros: b.litros ?? "" });
       fila = fila.filter(x => x !== id); salvarFila();
-    } catch (e) { falhou = true; break; }
+    } catch (e) { falhou = true; semPin = /^(pin|bloqueado)$/.test(e.message); if (semPin) { pinExigido = true; guardarPin(null); } break; }
+  }
+  if (semPin) {
+    avisoSync("PIN ausente ou inválido. As marcações estão salvas neste aparelho e serão enviadas com o PIN correto.");
+    if (!pinAberto) pedirPin().then(ok => { if (ok) enviarFila(true); });
+    return;
   }
   avisoSync(falhou
     ? "Sem conexão com a planilha. As marcações estão salvas neste aparelho e serão enviadas depois."
-    : "Bloqueios salvos na planilha.");
+    : "Bloqueios salvos na planilha." + quemLanca());
   if (notificar) falhou ? aviso("Sem conexão: salvo só neste aparelho", "erro") : aviso("Bloqueio salvo na planilha");
 }
 
-function gravarBloqueio(r, valor) {
+let pinAberto = false;
+function pedirPin() {
+  return new Promise(resolve => {
+    const d = $("pinDlg"), f = $("pinForm"), inp = $("pinValor"), er = $("pinErro");
+    pinAberto = true; inp.value = ""; er.hidden = true; d.showModal(); inp.focus();
+    const fim = ok => { pinAberto = false; d.close(); f.onsubmit = null; $("pinCancelar").onclick = null; resolve(ok); };
+    $("pinCancelar").onclick = () => fim(false);
+    d.oncancel = () => { pinAberto = false; resolve(false); };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const pin = inp.value.trim(); if (!pin) return;
+      $("pinSalvar").disabled = true;
+      try {
+        const res = await fetch(API.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ chave: API.chave, acao: "pin", pin }) });
+        const j = await res.json();
+        if (j.ok) { guardarPin({ pin, nome: j.nome || "" }); aviso(j.nome ? "Olá, " + j.nome : "PIN confirmado"); fim(true); }
+        else { er.textContent = j.erro === "bloqueado" ? "Muitas tentativas. Aguarde alguns minutos e tente de novo." : "PIN incorreto. Confira com o responsável pelo painel."; er.hidden = false; inp.select(); }
+      } catch (e) { er.textContent = "Sem conexão para conferir o PIN. Tente de novo."; er.hidden = false; }
+      $("pinSalvar").disabled = false;
+    };
+  });
+}
+async function garantirPin() {
+  if (!API.url || !pinExigido || lerPin()) return true;
+  return pedirPin();
+}
+
+async function gravarBloqueio(r, valor) {
+  if (!(await garantirPin())) { aviso("Sem o PIN não dá para lançar bloqueios", "erro"); render(); return; }
   if (valor) bloqueios[r.id] = valor; else delete bloqueios[r.id]; // sem valor = volta a "pendente"
   salvarBloqueios();
   if (API.url) {
@@ -99,6 +139,7 @@ async function carregarBloqueios() {
     const res = await fetch(API.url);
     const remoto = await res.json();
     const versaoScript = remoto._v; delete remoto._v;
+    pinExigido = !!remoto._pin; delete remoto._pin;
     const local = bloqueios;
     Object.values(remoto).forEach(b => {   // a planilha devolve texto: volta para número
       if (b.quarteiroes !== undefined && b.quarteiroes !== "") b.quarteiroes = Number(String(b.quarteiroes).replace(",", "."));
@@ -1235,6 +1276,9 @@ const seDoBloqueio = b => b.semana_feito || (b.data ? rotuloSE(seDe(b.data)) : "
 const dlg = $("feitoDlg");
 let feitoAlvo = null;
 function perguntarFeito(r) {
+  garantirPin().then(ok => ok ? abrirFeito(r) : aviso("Sem o PIN não dá para lançar bloqueios", "erro"));
+}
+function abrirFeito(r) {
   feitoAlvo = r;
   const b = bloqueios[r.id] || {};
   const hoje = seDe(hojeISO());

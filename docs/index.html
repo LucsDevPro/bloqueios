@@ -208,6 +208,20 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
+<dialog id="pinDlg" aria-labelledby="pinTitulo">
+  <form method="dialog" id="pinForm" novalidate>
+    <h2 id="pinTitulo">PIN para lançar bloqueios</h2>
+    <p class="muted">Peça o seu PIN ao responsável pelo painel. Ele fica salvo neste aparelho.</p>
+    <label>PIN
+      <input id="pinValor" type="password" inputmode="numeric" autocomplete="off" required>
+    </label>
+    <p class="erro-form" id="pinErro" role="alert" hidden></p>
+    <div class="dlg-acoes">
+      <button type="button" class="sec" id="pinCancelar">Cancelar</button>
+      <button type="submit" class="prim" id="pinSalvar">Entrar</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="feitoDlg" aria-labelledby="feitoTitulo">
   <form method="dialog" id="feitoForm" novalidate>
     <h2 id="feitoTitulo">Bloqueio feito</h2>

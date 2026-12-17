@@ -4,9 +4,10 @@
  */
 const CHAVE = "YkVYCENzmQfAlUyo9GbeV0PI";
 const ABA = "Bloqueios";
+const ABA_USU = "Usuários"; // colunas: pin | nome | ativo (sim/não). Sem nenhum usuário ativo, o PIN não é exigido.
 const COLUNAS = ["id", "paciente", "bairro", "logradouro", "nº", "semana", "unidade",
                  "situação", "motivo", "outro motivo", "data feito",
-                 "semana do bloqueio", "quarteirões", "imóveis tratados", "inseticida (L)", "atualizado em"];
+                 "semana do bloqueio", "quarteirões", "imóveis tratados", "inseticida (L)", "lançado por", "atualizado em"];
 const I = {}; COLUNAS.forEach((c, i) => { I[c] = i; });
 
 // Reorganiza uma tabela antiga para as colunas atuais (colunas novas ficam em branco).
@@ -18,6 +19,20 @@ function migrar_(valores, colunas) {
     .filter(l => l[0] !== "")
     .map(l => pos.map(p => (p >= 0 ? l[p] : "")));
   return [colunas].concat(corpo);
+}
+
+function usuarios_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(ABA_USU);
+  if (!sh) {
+    sh = ss.insertSheet(ABA_USU);
+    sh.getRange(1, 1, 200, 3).setNumberFormat("@"); // PIN como texto (mantém zero à esquerda)
+    sh.getRange(1, 1, 1, 3).setValues([["pin", "nome", "ativo"]]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  const v = sh.getDataRange().getValues(); v.shift();
+  return v.filter(l => String(l[0]).trim() && String(l[2]).trim().toLowerCase() !== "não" && String(l[2]).trim().toLowerCase() !== "nao")
+          .map(l => ({ pin: String(l[0]).trim(), nome: String(l[1]).trim() }));
 }
 
 function aba_() {
@@ -89,7 +104,8 @@ function doGet() {
       litros: texto_(r[I["inseticida (L)"]]),
     };
   });
-  saida._v = 5; // versão do script: o painel usa isso para completar linhas antigas
+  saida._pin = usuarios_().length > 0; // o painel só pede PIN se houver usuários cadastrados
+  saida._v = 6; // versão do script: o painel usa isso para completar linhas antigas
   return json_(saida);
 }
 
@@ -100,6 +116,17 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b.chave !== CHAVE) return json_({ ok: false, erro: "chave inválida" });
+    const us = usuarios_();
+    let quem = "";
+    if (us.length) {
+      const cache = CacheService.getScriptCache();
+      const falhas = Number(cache.get("falhas") || 0);
+      if (falhas >= 10) return json_({ ok: false, erro: "bloqueado" });
+      const u = us.find(x => x.pin === String(b.pin || "").trim());
+      if (!u) { cache.put("falhas", String(falhas + 1), 600); return json_({ ok: false, erro: "pin" }); }
+      quem = u.nome;
+    }
+    if (b.acao === "pin") return json_({ ok: true, nome: quem });
     const sh = aba_();
     const ids = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 1).getValues().map(r => r[0]);
     const i = ids.indexOf(b.id); // 0 = cabeçalho
@@ -123,6 +150,7 @@ function doPost(e) {
     linha[I["quarteirões"]] = b.quarteiroes === "" || b.quarteiroes === undefined ? "" : Number(b.quarteiroes);
     linha[I["imóveis tratados"]] = b.imoveis === "" || b.imoveis === undefined ? "" : Number(b.imoveis);
     linha[I["inseticida (L)"]] = b.litros === "" || b.litros === undefined ? "" : Number(b.litros);
+    linha[I["lançado por"]] = quem;
     linha[I["atualizado em"]] = Utilities.formatDate(new Date(), "America/Campo_Grande", "dd/MM/yyyy HH:mm");
     if (i > 0) sh.getRange(i + 1, 1, 1, linha.length).setValues([linha]);
     else sh.appendRow(linha);

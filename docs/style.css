@@ -868,3 +868,12 @@ table.rel-sub{width:100%;max-width:760px}
 .barra #resumoBtn::before,#enviarWpp::before,.wpp::before{content:"";display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-3px;background:#fff;
   -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20.5 3.5A11.8 11.8 0 0 0 12 0 11.9 11.9 0 0 0 1.7 17.8L0 24l6.4-1.7A11.9 11.9 0 0 0 12 24a11.9 11.9 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4A9.9 9.9 0 1 1 12 21.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6a.7.7 0 0 0 0-.7l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.400 14.700 14.700 0 0 0 5.700 5c2.100.9 2.900.9 3.400.8a2.900 2.900 0 0 0 1.900-1.300 2.300 2.300 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z'/></svg>") center/contain no-repeat;
   mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20.5 3.5A11.8 11.8 0 0 0 12 0 11.9 11.9 0 0 0 1.7 17.8L0 24l6.4-1.7A11.9 11.9 0 0 0 12 24a11.9 11.9 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4A9.9 9.9 0 1 1 12 21.9zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6a.7.7 0 0 0 0-.7l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.400 14.700 14.700 0 0 0 5.700 5c2.100.9 2.900.9 3.400.8a2.900 2.900 0 0 0 1.900-1.300 2.300 2.300 0 0 0 .2-1.300c-.1-.1-.3-.2-.6-.3z'/></svg>") center/contain no-repeat}
+
+/* diálogo do PIN: mesmo visual do de bloqueio feito */
+dialog#pinDlg{border:0;border-radius:16px;padding:22px 22px 18px;width:min(440px,calc(100vw - 28px));box-shadow:0 24px 60px -12px rgba(6,31,92,.45);color:var(--tinta)}
+dialog#pinDlg::backdrop{background:rgba(6,31,92,.45)}
+#pinDlg h2{margin:0 0 4px;font:700 20px var(--titulo);color:var(--navy)}
+#pinDlg .muted{margin:0 0 14px;font-size:13px}
+#pinDlg label{display:block;margin-bottom:12px;font-weight:700;font-size:13.5px;color:var(--navy)}
+#pinDlg select,#pinDlg input{display:block;width:100%;margin-top:5px;min-height:46px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;font:600 16px var(--texto);background:#fff}
+#pinDlg select:focus,#pinDlg input:focus{outline:3px solid var(--ceu);outline-offset:1px}
