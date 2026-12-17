@@ -877,3 +877,14 @@ dialog#pinDlg::backdrop{background:rgba(6,31,92,.45)}
 #pinDlg label{display:block;margin-bottom:12px;font-weight:700;font-size:13.5px;color:var(--navy)}
 #pinDlg select,#pinDlg input{display:block;width:100%;margin-top:5px;min-height:46px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;font:600 16px var(--texto);background:#fff}
 #pinDlg select:focus,#pinDlg input:focus{outline:3px solid var(--ceu);outline-offset:1px}
+
+/* relatório: endereço numa coluna só, com botão de copiar */
+table.rel-sub{max-width:none}
+table.rel-sub td.cp{width:1%;white-space:nowrap;text-align:right}
+.rel-copiar{font:700 12px var(--texto);color:var(--navy);background:#fff;border:1px solid var(--linha);border-radius:8px;padding:5px 10px;cursor:pointer;min-height:30px}
+.rel-copiar:hover{background:var(--gelo);border-color:var(--ceu)}
+.rel-copiar:focus-visible{outline:3px solid var(--ceu);outline-offset:1px}
+table.rel-sub tfoot td.cp{background:var(--gelo)}
+table.rel-sub{table-layout:auto}
+table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:280px}
+table.rel-sub th:nth-child(1),table.rel-sub td:nth-child(1){min-width:150px}
