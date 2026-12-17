@@ -1281,17 +1281,9 @@ function perguntarFeito(r) {
 function abrirFeito(r) {
   feitoAlvo = r;
   const b = bloqueios[r.id] || {};
-  const hoje = seDe(hojeISO());
-  const sel = $("feitoSemana"); sel.innerHTML = "";
-  for (let k = 0; k < 10; k++) {
-    const ini = hoje.inicio - 7 * k;
-    const o = seDe(new Date(ini * 864e5).toISOString().slice(0, 10));
-    sel.append(new Option(`${rotuloSE(o)} (${diaCurto(ini)} a ${diaCurto(ini + 6)})${k === 0 ? " · atual" : ""}`, rotuloSE(o)));
-  }
-  const atual = b.semana_feito || (b.data ? rotuloSE(seDe(b.data)) : rotuloSE(hoje));
-  if (![...sel.options].some(o => o.value === atual)) sel.append(new Option(atual, atual));
-  sel.value = atual;
-  const dia = $("feitoDia"); dia.max = hojeISO(); dia.value = b.status === "feito" && b.data ? b.data : "";
+  const dia = $("feitoDia"); dia.max = hojeISO(); dia.min = r.data_notificacao || "";
+  dia.value = b.status === "feito" && b.data ? b.data : hojeISO();
+  mostrarSemanaFeito();
   $("feitoQuart").value = b.quarteiroes ?? "";
   $("feitoImoveis").value = b.imoveis ?? "";
   $("feitoLitros").value = b.litros !== undefined && b.litros !== "" ? String(b.litros).replace(".", ",") : "";
@@ -1301,13 +1293,12 @@ function abrirFeito(r) {
   $("feitoQuart").focus();
 }
 $("feitoCancelar").onclick = () => dlg.close();
-// escolher o dia acerta a semana sozinho
-$("feitoDia").addEventListener("change", () => {
-  const v = $("feitoDia").value; if (!v) return;
-  const rot = rotuloSE(seDe(v)), sel = $("feitoSemana");
-  if (![...sel.options].some(o => o.value === rot)) sel.append(new Option(rot, rot));
-  sel.value = rot;
-});
+// a semana é calculada sozinha a partir do dia informado
+function mostrarSemanaFeito() {
+  const v = $("feitoDia").value;
+  $("feitoSemanaInfo").textContent = v ? `Conta na ${rotuloSE(seDe(v))}` : "";
+}
+$("feitoDia").addEventListener("input", mostrarSemanaFeito);
 $("feitoForm").addEventListener("submit", ev => {
   ev.preventDefault();
   const q = $("feitoQuart").value.trim(), l = $("feitoLitros").value.trim().replace(",", ".");
@@ -1317,8 +1308,10 @@ $("feitoForm").addEventListener("submit", ev => {
   if (!/^\d+$/.test(im)) return erro("Informe o número de imóveis tratados (número inteiro, pode ser 0).");
   if (!/^\d+(\.\d+)?$/.test(l)) return erro("Informe o inseticida aplicado em litros (ex.: 1,5).");
   const diaF = $("feitoDia").value;
-  if (diaF && rotuloSE(seDe(diaF)) !== $("feitoSemana").value) return erro(`O dia ${dataBR(diaF)} é da ${rotuloSE(seDe(diaF))}. Escolha a semana certa ou apague o dia.`);
-  gravarBloqueio(feitoAlvo, { status: "feito", data: diaF, semana_feito: $("feitoSemana").value, quarteiroes: Number(q), imoveis: Number(im), litros: Number(l) });
+  if (!diaF) return erro("Informe o dia em que o bloqueio foi feito.");
+  if (diaF > hojeISO()) return erro("O dia do bloqueio não pode ser no futuro.");
+  if (feitoAlvo.data_notificacao && diaF < feitoAlvo.data_notificacao) return erro(`O bloqueio não pode ser antes da notificação (${dataBR(feitoAlvo.data_notificacao)}).`);
+  gravarBloqueio(feitoAlvo, { status: "feito", data: diaF, semana_feito: rotuloSE(seDe(diaF)), quarteiroes: Number(q), imoveis: Number(im), litros: Number(l) });
   dlg.close();
 });
 
@@ -1348,7 +1341,7 @@ const PROFISSIONAIS = 10;   // sempre 10
 const CAB_COPIA = ["Endereço", "Nº de quarteirões trabalhados", "Nº de imóveis trabalhados", "Profissionais envolvidos",
   "Consumo de Inseticida (calda) litros/hect", "Data de realização da atividade"];
 const valorOuVazio = (v, f = x => x) => (v === undefined || v === "" ? "" : f(v));
-// dia em que foi feito, se foi informado; senão a semana do bloqueio
+// dia em que foi feito; só registros antigos, sem dia, mostram a semana
 const dataOuSemana = b => (b.data ? dataBR(b.data) : seDoBloqueio(b));
 const linhaCompleta = r => { const b = bloqueios[r.id] || {};
   return [linhaEndereco(r), valorOuVazio(b.quarteiroes), valorOuVazio(b.imoveis), PROFISSIONAIS, valorOuVazio(b.litros, fmtNum), dataOuSemana(b)].join("\t"); };
