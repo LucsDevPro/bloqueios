@@ -1331,6 +1331,7 @@ function dadosRelatorio() {
   return [...porSemana.entries()].sort((a, b) => b[0] - a[0]).map(([, o]) => o);
 }
 const relAbertas = new Set();
+const relSel = new Set();   // notificações marcadas para copiar o endereço
 const ruaNum = r => `${r.logradouro || "—"}, ${r.numero || "S/N"}`;
 const linhaEndereco = r => [ruaNum(r), r.bairro].filter(Boolean).join(" - ");   // "Rua X, 83 - Bairro Y"
 async function copiarTexto(txt, ok) {
@@ -1362,30 +1363,51 @@ function atualizarRelatorio() {
     tr.classList.add("rel-linha");
     const det = corpo.insertRow(); det.className = "rel-det"; det.hidden = !aberta;
     const td = det.insertCell(); td.colSpan = 6;
+    const ordenados = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"));
     const sub = document.createElement("table"); sub.className = "rel-sub";
-    sub.innerHTML = "<thead><tr><th>Bairro</th><th>Rua, nº</th><th class=\"num\">Quarteirões</th><th class=\"num\">Imóveis tratados</th><th class=\"num\">Inseticida (L)</th><th></th></tr></thead>";
+    sub.innerHTML = "<thead><tr><th class=\"ck\"><input type=\"checkbox\" class=\"rel-todos\" aria-label=\"Selecionar todos os endereços da semana\"></th><th>Endereço</th><th class=\"num\">Quarteirões</th><th class=\"num\">Imóveis tratados</th><th class=\"num\">Inseticida (L)</th><th></th></tr></thead>";
     const sb = sub.createTBody();
-    o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
-      .forEach(r => {
-        const bq = bloqueios[r.id] || {}, x = sb.insertRow();
-        const temQ = bq.quarteiroes !== undefined && bq.quarteiroes !== "", temI = bq.imoveis !== undefined && bq.imoveis !== "", temL = bq.litros !== undefined && bq.litros !== "";
-        [r.bairro || "—", ruaNum(r), temQ ? bq.quarteiroes : "—", temI ? bq.imoveis : "—", temL ? fmtNum(bq.litros) : "—"]
-          .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i > 1) c.className = "num"; });
-        const cc = x.insertCell(); cc.className = "cp";
-        const bt = document.createElement("button"); bt.type = "button"; bt.className = "rel-copiar";
-        bt.textContent = "Copiar"; bt.title = "Copiar o endereço: " + linhaEndereco(r);
-        bt.onclick = () => copiarTexto(linhaEndereco(r), "Endereço copiado");
-        cc.append(bt);
-      });
+    const caixas = [];
+    const barra = document.createElement("div"); barra.className = "rel-sel";
+    const info = document.createElement("span");
+    const bSel = document.createElement("button"); bSel.type = "button"; bSel.className = "rel-copiar prim";
+    const bTodos = document.createElement("button"); bTodos.type = "button"; bTodos.className = "rel-copiar"; bTodos.textContent = "Copiar todos";
+    const marcados = () => ordenados.filter(r => relSel.has(r.id));
+    const atualizaSel = () => {
+      const n = marcados().length;
+      info.textContent = n ? `${n} de ${ordenados.length} selecionados` : "Marque os endereços que quer copiar";
+      bSel.textContent = n ? `Copiar selecionados (${n})` : "Copiar selecionados"; bSel.disabled = !n;
+      const t = sub.querySelector(".rel-todos"); t.checked = n === ordenados.length; t.indeterminate = n > 0 && n < ordenados.length;
+    };
+    ordenados.forEach(r => {
+      const bq = bloqueios[r.id] || {}, x = sb.insertRow();
+      const temQ = bq.quarteiroes !== undefined && bq.quarteiroes !== "", temI = bq.imoveis !== undefined && bq.imoveis !== "", temL = bq.litros !== undefined && bq.litros !== "";
+      const ck = x.insertCell(); ck.className = "ck";
+      const cx = document.createElement("input"); cx.type = "checkbox"; cx.checked = relSel.has(r.id);
+      cx.setAttribute("aria-label", "Selecionar " + linhaEndereco(r));
+      cx.onchange = () => { cx.checked ? relSel.add(r.id) : relSel.delete(r.id); atualizaSel(); };
+      ck.append(cx); caixas.push([r, cx]);
+      [linhaEndereco(r), temQ ? bq.quarteiroes : "—", temI ? bq.imoveis : "—", temL ? fmtNum(bq.litros) : "—"]
+        .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i) c.className = "num"; });
+      const cc = x.insertCell(); cc.className = "cp";
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "rel-copiar";
+      bt.textContent = "Copiar"; bt.title = "Copiar: " + linhaEndereco(r);
+      bt.onclick = () => copiarTexto(linhaEndereco(r), "Endereço copiado");
+      cc.append(bt);
+    });
     const ft = sub.createTFoot().insertRow(); ft.className = "sub-total";
     const c0 = ft.insertCell(); c0.colSpan = 2; c0.textContent = `Total da ${o.rot} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} · ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}`;
     [o.quart, o.imov, fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
-    const cf = ft.insertCell(); cf.className = "cp";
-    const bs = document.createElement("button"); bs.type = "button"; bs.className = "rel-copiar";
-    bs.textContent = "Copiar todos"; bs.title = "Copiar os endereços desta semana, um por linha";
-    bs.onclick = () => copiarTexto(o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR")).map(linhaEndereco).join("\n"), `${o.itens.length} ${o.itens.length === 1 ? "endereço copiado" : "endereços copiados"}`);
-    cf.append(bs);
-    td.append(sub);
+    ft.insertCell();
+    sub.querySelector(".rel-todos").onchange = ev => {
+      caixas.forEach(([r, cx]) => { cx.checked = ev.target.checked; ev.target.checked ? relSel.add(r.id) : relSel.delete(r.id); });
+      atualizaSel();
+    };
+    bSel.onclick = () => { const m = marcados(); copiarTexto(m.map(linhaEndereco).join("\n"), `${m.length} ${m.length === 1 ? "endereço copiado" : "endereços copiados"}`); };
+    bTodos.onclick = () => copiarTexto(ordenados.map(linhaEndereco).join("\n"), `${ordenados.length} ${ordenados.length === 1 ? "endereço copiado" : "endereços copiados"}`);
+    barra.append(info, bSel, bTodos);
+    atualizaSel();
+    td.append(barra, sub);
     btn.onclick = () => {
       const abre = det.hidden; det.hidden = !abre;
       abre ? relAbertas.add(o.rot) : relAbertas.delete(o.rot);
@@ -1424,10 +1446,10 @@ function montarRelatorioPdf() {
   const detalhe = sem.map(o => {
     const linhas = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
       .map(r => { const b = bloqueios[r.id] || {};
-        return `<tr><td>${esc(r.bairro || "—")}</td><td>${esc(ruaNum(r))}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
+        return `<tr><td>${esc(linhaEndereco(r))}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
     return `<section class="rel-sem"><h2>${esc(o.rot)} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} em ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}</h2>
-      <table><thead><tr><th>Bairro</th><th>Rua, nº</th><th class="n">Quarteirões</th><th class="n">Imóveis tratados</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
-      <tr class="tot"><td colspan="2">Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
+      <table><thead><tr><th>Endereço</th><th class="n">Quarteirões</th><th class="n">Imóveis tratados</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
+      <tr class="tot"><td>Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
   }).join("");
   const el = document.createElement("div");
   el.innerHTML = `

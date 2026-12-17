@@ -888,3 +888,13 @@ table.rel-sub tfoot td.cp{background:var(--gelo)}
 table.rel-sub{table-layout:auto}
 table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:280px}
 table.rel-sub th:nth-child(1),table.rel-sub td:nth-child(1){min-width:150px}
+
+/* relatório: seleção de endereços para copiar */
+table.rel-sub th.ck,table.rel-sub td.ck{width:34px;padding-right:0}
+table.rel-sub input[type=checkbox]{width:18px;height:18px;accent-color:#1567aa;cursor:pointer;vertical-align:middle}
+table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:320px}
+table.rel-sub th:nth-child(1),table.rel-sub td:nth-child(1){min-width:0}
+.rel-sel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;font-size:13px;color:var(--suave)}
+.rel-sel span{margin-right:auto}
+.rel-copiar.prim{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rel-copiar.prim:disabled{opacity:.45;cursor:not-allowed}
