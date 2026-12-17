@@ -1291,6 +1291,7 @@ function abrirFeito(r) {
   const atual = b.semana_feito || (b.data ? rotuloSE(seDe(b.data)) : rotuloSE(hoje));
   if (![...sel.options].some(o => o.value === atual)) sel.append(new Option(atual, atual));
   sel.value = atual;
+  const dia = $("feitoDia"); dia.max = hojeISO(); dia.value = b.status === "feito" && b.data ? b.data : "";
   $("feitoQuart").value = b.quarteiroes ?? "";
   $("feitoImoveis").value = b.imoveis ?? "";
   $("feitoLitros").value = b.litros !== undefined && b.litros !== "" ? String(b.litros).replace(".", ",") : "";
@@ -1300,6 +1301,13 @@ function abrirFeito(r) {
   $("feitoQuart").focus();
 }
 $("feitoCancelar").onclick = () => dlg.close();
+// escolher o dia acerta a semana sozinho
+$("feitoDia").addEventListener("change", () => {
+  const v = $("feitoDia").value; if (!v) return;
+  const rot = rotuloSE(seDe(v)), sel = $("feitoSemana");
+  if (![...sel.options].some(o => o.value === rot)) sel.append(new Option(rot, rot));
+  sel.value = rot;
+});
 $("feitoForm").addEventListener("submit", ev => {
   ev.preventDefault();
   const q = $("feitoQuart").value.trim(), l = $("feitoLitros").value.trim().replace(",", ".");
@@ -1308,8 +1316,9 @@ $("feitoForm").addEventListener("submit", ev => {
   const im = $("feitoImoveis").value.trim();
   if (!/^\d+$/.test(im)) return erro("Informe o número de imóveis tratados (número inteiro, pode ser 0).");
   if (!/^\d+(\.\d+)?$/.test(l)) return erro("Informe o inseticida aplicado em litros (ex.: 1,5).");
-  const antes = bloqueios[feitoAlvo.id] || {};
-  gravarBloqueio(feitoAlvo, { status: "feito", data: antes.data || hojeISO(), semana_feito: $("feitoSemana").value, quarteiroes: Number(q), imoveis: Number(im), litros: Number(l) });
+  const diaF = $("feitoDia").value;
+  if (diaF && rotuloSE(seDe(diaF)) !== $("feitoSemana").value) return erro(`O dia ${dataBR(diaF)} é da ${rotuloSE(seDe(diaF))}. Escolha a semana certa ou apague o dia.`);
+  gravarBloqueio(feitoAlvo, { status: "feito", data: diaF, semana_feito: $("feitoSemana").value, quarteiroes: Number(q), imoveis: Number(im), litros: Number(l) });
   dlg.close();
 });
 
@@ -1339,12 +1348,8 @@ const PROFISSIONAIS = 10;   // sempre 10
 const CAB_COPIA = ["Endereço", "Nº de quarteirões trabalhados", "Nº de imóveis trabalhados", "Profissionais envolvidos",
   "Consumo de Inseticida (calda) litros/hect", "Data de realização da atividade"];
 const valorOuVazio = (v, f = x => x) => (v === undefined || v === "" ? "" : f(v));
-// data do lançamento quando ela cai na semana informada; senão (ou sem data) a semana do bloqueio
-const dataOuSemana = b => {
-  const sem = seDoBloqueio(b);
-  if (b.data && (!b.semana_feito || rotuloSE(seDe(b.data)) === b.semana_feito)) return dataBR(b.data);
-  return sem;
-};
+// dia em que foi feito, se foi informado; senão a semana do bloqueio
+const dataOuSemana = b => (b.data ? dataBR(b.data) : seDoBloqueio(b));
 const linhaCompleta = r => { const b = bloqueios[r.id] || {};
   return [linhaEndereco(r), valorOuVazio(b.quarteiroes), valorOuVazio(b.imoveis), PROFISSIONAIS, valorOuVazio(b.litros, fmtNum), dataOuSemana(b)].join("\t"); };
 const blocoCompleto = lista => [CAB_COPIA.join("\t"), ...lista.map(linhaCompleta)].join("\n");
