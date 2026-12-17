@@ -898,3 +898,9 @@ table.rel-sub th:nth-child(1),table.rel-sub td:nth-child(1){min-width:0}
 .rel-sel span{margin-right:auto}
 .rel-copiar.prim{background:var(--navy);color:#fff;border-color:var(--navy)}
 .rel-copiar.prim:disabled{opacity:.45;cursor:not-allowed}
+table.rel-sub th{white-space:normal;vertical-align:bottom;line-height:1.25}
+table.rel-sub td:nth-child(7){white-space:nowrap}
+table.rel-sub th{overflow-wrap:normal;word-break:normal;hyphens:none}
+table.rel-sub th:nth-child(n+3):nth-child(-n+6){min-width:96px}
+table.rel-sub th:nth-child(7){min-width:104px}
+table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:230px}

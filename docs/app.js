@@ -1384,7 +1384,7 @@ function atualizarRelatorio() {
     const td = det.insertCell(); td.colSpan = 6;
     const ordenados = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"));
     const sub = document.createElement("table"); sub.className = "rel-sub";
-    sub.innerHTML = "<thead><tr><th class=\"ck\"><input type=\"checkbox\" class=\"rel-todos\" aria-label=\"Selecionar todos os endereços da semana\"></th><th>Endereço</th><th class=\"num\">Quarteirões</th><th class=\"num\">Imóveis tratados</th><th class=\"num\">Inseticida (L)</th><th></th></tr></thead>";
+    sub.innerHTML = "<thead><tr><th class=\"ck\"><input type=\"checkbox\" class=\"rel-todos\" aria-label=\"Selecionar todos os endereços da semana\"></th><th>Endereço</th><th class=\"num\">Nº de quarteirões trabalhados</th><th class=\"num\">Nº de imóveis trabalhados</th><th class=\"num\">Profissionais envolvidos</th><th class=\"num\">Consumo de Inseticida (calda) litros/hect</th><th>Data de realização da atividade</th><th></th></tr></thead>";
     const sb = sub.createTBody();
     const caixas = [];
     const barra = document.createElement("div"); barra.className = "rel-sel";
@@ -1406,8 +1406,8 @@ function atualizarRelatorio() {
       cx.setAttribute("aria-label", "Selecionar " + linhaEndereco(r));
       cx.onchange = () => { cx.checked ? relSel.add(r.id) : relSel.delete(r.id); atualizaSel(); };
       ck.append(cx); caixas.push([r, cx]);
-      [linhaEndereco(r), temQ ? bq.quarteiroes : "—", temI ? bq.imoveis : "—", temL ? fmtNum(bq.litros) : "—"]
-        .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i) c.className = "num"; });
+      [linhaEndereco(r), temQ ? bq.quarteiroes : "—", temI ? bq.imoveis : "—", PROFISSIONAIS, temL ? fmtNum(bq.litros) : "—", dataOuSemana(bq) || "—"]
+        .forEach((v, i) => { const c = x.insertCell(); c.textContent = v; if (i && i < 5) c.className = "num"; });
       const cc = x.insertCell(); cc.className = "cp";
       const bt = document.createElement("button"); bt.type = "button"; bt.className = "rel-copiar";
       bt.textContent = "Copiar"; bt.title = "Copiar a linha: " + linhaEndereco(r);
@@ -1416,8 +1416,8 @@ function atualizarRelatorio() {
     });
     const ft = sub.createTFoot().insertRow(); ft.className = "sub-total";
     const c0 = ft.insertCell(); c0.colSpan = 2; c0.textContent = `Total da ${o.rot} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} · ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}`;
-    [o.quart, o.imov, fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
-    ft.insertCell();
+    [o.quart, o.imov, "", fmtNum(o.litros)].forEach(v => { const c = ft.insertCell(); c.textContent = v; c.className = "num"; });
+    ft.insertCell(); ft.insertCell();
     sub.querySelector(".rel-todos").onchange = ev => {
       caixas.forEach(([r, cx]) => { cx.checked = ev.target.checked; ev.target.checked ? relSel.add(r.id) : relSel.delete(r.id); });
       atualizaSel();
@@ -1465,10 +1465,10 @@ function montarRelatorioPdf() {
   const detalhe = sem.map(o => {
     const linhas = o.itens.slice().sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.logradouro || "").localeCompare(b.logradouro || "", "pt-BR"))
       .map(r => { const b = bloqueios[r.id] || {};
-        return `<tr><td>${esc(linhaEndereco(r))}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis : "—"}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td></tr>`; }).join("");
+        return `<tr><td>${esc(linhaEndereco(r))}</td><td class="n">${b.quarteiroes !== undefined && b.quarteiroes !== "" ? b.quarteiroes : "—"}</td><td class="n">${b.imoveis !== undefined && b.imoveis !== "" ? b.imoveis : "—"}</td><td class="n">${PROFISSIONAIS}</td><td class="n">${b.litros !== undefined && b.litros !== "" ? fmtNum(b.litros) : "—"}</td><td>${esc(dataOuSemana(b) || "—")}</td></tr>`; }).join("");
     return `<section class="rel-sem"><h2>${esc(o.rot)} · ${o.bloqueios} ${o.bloqueios === 1 ? "bloqueio" : "bloqueios"} em ${o.bairros.size} ${o.bairros.size === 1 ? "bairro" : "bairros"}</h2>
-      <table><thead><tr><th>Endereço</th><th class="n">Quarteirões</th><th class="n">Imóveis tratados</th><th class="n">Inseticida (L)</th></tr></thead><tbody>${linhas}
-      <tr class="tot"><td>Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td class="n">${fmtNum(o.litros)}</td></tr></tbody></table></section>`;
+      <table><thead><tr><th>Endereço</th><th class="n">Nº de quarteirões trabalhados</th><th class="n">Nº de imóveis trabalhados</th><th class="n">Profissionais envolvidos</th><th class="n">Consumo de Inseticida (calda) litros/hect</th><th>Data de realização da atividade</th></tr></thead><tbody>${linhas}
+      <tr class="tot"><td>Total da ${esc(o.rot)}</td><td class="n">${o.quart}</td><td class="n">${o.imov}</td><td></td><td class="n">${fmtNum(o.litros)}</td><td></td></tr></tbody></table></section>`;
   }).join("");
   const el = document.createElement("div");
   el.innerHTML = `
