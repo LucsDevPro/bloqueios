@@ -25,6 +25,11 @@
 "lng": -55.8735016,
 "prec": "bairro"
 },
+"ladario|88": {
+"lat": -22.5071955,
+"lng": -55.7383195,
+"prec": "rua"
+},
 "loteamento assentamento itamarati 1|zona rural": {
 "lat": -22.1963436,
 "lng": -55.5753393,
@@ -114,6 +119,11 @@
 "rua felipe de brum|bairro da granja": {
 "lat": -22.5536085,
 "lng": -55.7132383,
+"prec": "rua"
+},
+"rua formosa|res. kamel saad": {
+"lat": -22.4856763,
+"lng": -55.7408077,
 "prec": "rua"
 },
 "rua general americo mariano lutz|salgado filho": {
@@ -218,6 +228,11 @@
 "rua rodrigo pinto magalhaes|jd. marambaia": {
 "lat": -22.5666521,
 "lng": -55.6895731,
+"prec": "rua"
+},
+"rua rua tuiuti|vl. reno": {
+"lat": -22.5189902,
+"lng": -55.7220286,
 "prec": "rua"
 },
 "rua toledo|salgado filho": {
