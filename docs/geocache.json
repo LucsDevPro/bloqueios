@@ -76,6 +76,11 @@
 "lng": -55.5831925,
 "prec": "rua"
 },
+"rodovia ms-164 km 45 assentamento itamarati ii|fazenda itamarati": {
+"lat": -22.1537317,
+"lng": -55.5409221,
+"prec": "rua"
+},
 "rodovia ms-164 km 45|fazenda itamarati": {
 "lat": -22.521831,
 "lng": -55.7390749,
@@ -147,6 +152,11 @@
 "prec": "rua"
 },
 "rua gv 13|res. greenville": null,
+"rua jabaquara|jd. altos da gloria": {
+"lat": -22.5708519,
+"lng": -55.679655,
+"prec": "rua"
+},
 "rua jabuticabeira|res. ponta pora": {
 "lat": -22.4885569,
 "lng": -55.7194044,
@@ -245,6 +255,7 @@
 "lng": -55.7220286,
 "prec": "rua"
 },
+"rua tocantins|vl. lucimar": null,
 "rua toledo|salgado filho": {
 "lat": -22.5135825,
 "lng": -55.7349084,
