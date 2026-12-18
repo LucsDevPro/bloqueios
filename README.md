@@ -77,7 +77,7 @@ Casos com campo faltando entram com `revisar: true` e são tentados de novo na e
 **Logs:** só contagens; os logs do Actions de um repositório público são públicos.
 
 ## Avisos automáticos de notificação nova (`notificar.py`)
-A atualização roda 3 vezes por dia (cerca de 06h, 12h e 18h em Manaus). Quando entra notificação nova, `notificar.py` manda um aviso (nome abreviado, doença, data, endereço) para o seu celular. Configure em *Settings → Secrets and variables → Actions* (nunca cole chaves no chat):
+A atualização roda 5 vezes por dia, a cada 4 horas (06h, 10h, 14h, 18h e 22h, horário de Ponta Porã). Quando entra notificação nova, `notificar.py` manda um aviso (nome abreviado, doença, data, endereço) para o seu celular. Configure em *Settings → Secrets and variables → Actions* (nunca cole chaves no chat):
 - **WhatsApp (CallMeBot, gratuito):** `WHATSAPP_PHONE` (DDI+DDD+número) e `CALLMEBOT_APIKEY`.
 - **Telegram (gratuito, mais estável):** `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID`.
 Sem secrets, nada é enviado. O log só mostra contagens. O GitHub pode atrasar o horário agendado em alguns minutos.
