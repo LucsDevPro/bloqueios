@@ -47,6 +47,8 @@ def falta(r, b, h):
     base = f"❌ Não feito. Motivo: {motivo(b)}" if st == "nao" else "⏳ Pendente"
     return f"{base} · {prazo}"
 
+DIAS_NOVA = 3   # notificação "nova": dos últimos 3 dias
+
 def montar(regs, bloq, h, rural):
     lista = [r for r in regs if r.get("data_notificacao") and 0 <= (h - date.fromisoformat(r["data_notificacao"])).days <= DIAS_PRAZO
              and (r.get("zona") == "Rural") == rural]
@@ -63,6 +65,8 @@ def montar(regs, bloq, h, rural):
            f"*Notificações dos últimos {DIAS_PRAZO} dias · {zona}*",
            f"{len(lista)} {'caso' if len(lista) == 1 else 'casos'} ({', '.join(partes)})",
            f"Bloqueios: {feitos} feito{'s' if feitos != 1 else ''}, {nao} não feito{'s' if nao != 1 else ''}, {pend} pendente{'s' if pend != 1 else ''}"]
+    novas = sum((h - date.fromisoformat(r["data_notificacao"])).days <= DIAS_NOVA for r in lista)
+    if novas: cab.append(f"🆕 {novas} {'nova' if novas == 1 else 'novas'} nos últimos {DIAS_NOVA} dias")
     if venc: cab.append(f"⚠️ {venc} {'prazo vence' if venc == 1 else 'prazos vencem'} em até 3 dias")
     blocos, atual, bairro, n = [], [], None, 0
     for r in lista:
@@ -74,7 +78,8 @@ def montar(regs, bloq, h, rural):
             atual.append(f"📍 *{nb}* ({q} {'caso' if q == 1 else 'casos'})")
         n += 1
         end = ", ".join(x for x in [r.get("logradouro"), r.get("numero")] if x) or "Endereço não lido"
-        atual += [f"{n}) {r.get('nome_exibicao') or 'Nome não lido'}" + (f", {r['faixa_etaria']}" if r.get("faixa_etaria") else ""),
+        nova = "🆕 *NOVA* · " if (h - date.fromisoformat(r["data_notificacao"])).days <= DIAS_NOVA else ""
+        atual += [f"{n}) {nova}{r.get('nome_exibicao') or 'Nome não lido'}" + (f", {r['faixa_etaria']}" if r.get("faixa_etaria") else ""),
                   f"{r['doenca']} • {dbr(r['data_notificacao'])}", end, f"Unidade: {r.get('unidade') or 'não lida'}",
                   f"Bloqueio: {falta(r, bloq.get(r['id']), h)}", ""]
     if atual: blocos.append("\n".join(atual).strip())

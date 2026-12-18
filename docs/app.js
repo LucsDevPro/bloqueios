@@ -923,6 +923,8 @@ function atualizarBotoesZona() {
 $("zonaUrbanaBtn").onclick = () => { zonaResumo = "Urbana"; atualizarResumo(); };
 $("zonaRuralBtn").onclick = () => { zonaResumo = "Rural"; atualizarResumo(); };
 
+const DIAS_NOVA = 3;   // notificação "nova" no resumo: dos últimos 3 dias
+const ehNova = r => { const d = diasDesde(r.data_notificacao); return d !== null && d !== undefined && d <= DIAS_NOVA; };
 function montarResumo() {
   const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
   const lista = baseResumo()
@@ -939,11 +941,13 @@ function montarResumo() {
   const naoFeitos = lista.filter(r => estadoBloq(r) === "nao").length;
   const pendentes = lista.length - feitos - naoFeitos;
   const vencendo = lista.filter(r => estadoBloq(r) !== "feito" && DIAS_PRAZO - diasDesde(r.data_notificacao) <= 3).length;
+  const novas = lista.filter(ehNova).length;
   const linhas = [
     "\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖",
     `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
     `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
     `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
+    ...(novas ? [`🆕 ${novas} ${novas === 1 ? "nova" : "novas"} nos últimos ${DIAS_NOVA} dias`] : []),
     ...(vencendo ? [`⚠️ ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
     ...agrupamentosDaLista(lista).map(t => `🔔 Agrupamento: ${t}`),
     ...(naoFeitos ? [`Motivos de não feito: ${[...contar(lista.filter(r => estadoBloq(r) === "nao"), motivoBloq)].map(([m, n]) => `${m} (${n})`).join(", ")}`] : []),
@@ -959,7 +963,7 @@ function montarResumo() {
     }
     const endereco = [r.logradouro, r.numero].filter(Boolean).join(", ");
     linhas.push(
-      `${++n}) ${r.nome_exibicao || "Nome não lido"}${r.faixa_etaria ? ", " + r.faixa_etaria : ""}`,
+      `${++n}) ${ehNova(r) ? "🆕 *NOVA* · " : ""}${r.nome_exibicao || "Nome não lido"}${r.faixa_etaria ? ", " + r.faixa_etaria : ""}`,
       `${r.doenca === "REVISAR" ? "Doença a conferir" : r.doenca}${r.data_notificacao ? " • " + dataBR(r.data_notificacao) : ""}`,
       `${endereco || "Endereço não lido"}`,
       `Unidade: ${r.unidade || "não lida"}`,
