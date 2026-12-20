@@ -811,11 +811,24 @@ async function iniciar() {
       const corte = ini.ano * 100 + ini.semana;
       dados = dados.filter(r => (r.ano_epi * 100 + r.semana_epi) >= corte);
     }
+    // bairro que é só número (ex.: "88") quase sempre é o número da casa digitado no campo errado
+    dados.forEach(r => {
+      if (/^\d+$/.test((r.bairro || "").trim())) {
+        r.revisar = true; r.pendencias = [...(r.pendencias || []), "bairro (parece número)"];
+      }
+    });
+    const fmtQuando = d => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
+      + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     const lm = res.headers.get("last-modified");
-    if (lm && !isNaN(new Date(lm))) {
-      const d = new Date(lm);
-      $("atualizadoTxt").textContent = "Dados de " + d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
-        + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    let verificado = null;
+    try {   // a coleta grava a hora de cada verificação, mesmo quando não há notificação nova
+      const er = await fetch("estado.json", { cache: "no-store" });
+      if (er.ok) { const e = await er.json(); if (e.verificado_em && !isNaN(new Date(e.verificado_em))) verificado = new Date(e.verificado_em); }
+    } catch (e) {}
+    const mudou = lm && !isNaN(new Date(lm)) ? new Date(lm) : null;
+    if (verificado || mudou) {
+      $("atualizadoTxt").textContent = verificado ? "Atualizado em " + fmtQuando(verificado) : "Dados de " + fmtQuando(mudou);
+      $("atualizado").title = mudou ? "Última notificação nova ou alteração: " + fmtQuando(mudou) : "";
       $("atualizado").hidden = false;
     }
     subtitulo();

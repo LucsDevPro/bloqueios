@@ -111,6 +111,16 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python resumo_diario.py
+      - name: Registrar hora da verificação
+        if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
+        run: |
+          python - <<'PY'
+          import json, os, datetime
+          p = "docs/estado.json"
+          e = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+          e["verificado_em"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          json.dump(e, open(p, "w", encoding="utf-8"))
+          PY
       - name: Publicar dados atualizados
         if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: |
