@@ -380,11 +380,22 @@ function atualizarBairros() {
 }
 
 let agruparBairro = false;
-let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico); "antigas" = mais de 14 dias; "todas"
+let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico)
+// "novas" (3 dias) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias, sem o arquivo) · "todas" (sem o arquivo) · "arquivo"
+let mesSel = "";             // "AAAA-MM": mostra o mês inteiro (inclusive o arquivo)
+const DIAS_NOVA_FILTRO = 3;
+const verArquivo = () => periodo === "arquivo" || !!mesSel;
 const noPeriodo = r => {
-  if (periodo === "todas") return true;
-  const d = diasDesde(r.data_notificacao);
-  return periodo === "recentes" ? (d ?? 999) <= DIAS_PRAZO : (d ?? 999) > DIAS_PRAZO;
+  if (mesSel) return (r.data_notificacao || "").slice(0, 7) === mesSel;
+  const d = diasDesde(r.data_notificacao) ?? 999;
+  switch (periodo) {
+    case "todas": return !r.arquivada;
+    case "arquivo": return !!r.arquivada;
+    case "novas": return d <= DIAS_NOVA_FILTRO;
+    case "recentes": return d <= DIAS_PRAZO;
+    case "trinta": return d <= 30;
+    default: return d > DIAS_PRAZO && !r.arquivada;
+  }
 };
 let ruralAberta = false;     // a zona rural começa escondida
 let dados = [];
@@ -400,6 +411,7 @@ function filtrados(ignorar = []) {
   const padrao = ordenacao.col === "padrao" && !agruparBairro;
   return dados
     .filter(r =>
+      (!r.arquivada || verArquivo()) &&
       (!s || semanaLabel(r) === s) &&
       (!d || r.doenca === d) &&
       (!b || r.bairro === b) &&
@@ -585,7 +597,7 @@ function render() {
   $("urbanaBox").hidden = !urbanas.length && !!rurais.length;
   $("contUrbana").textContent = urbanas.length ? `${urbanas.length} ${urbanas.length === 1 ? "caso" : "casos"}` : "";
   $("contRural").textContent = `${rurais.length} ${rurais.length === 1 ? "caso" : "casos"}`;
-  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (periodo === "recentes" ? ` (últimos ${DIAS_PRAZO} dias).` : periodo === "antigas" ? ` (mais antigas que ${DIAS_PRAZO} dias).` : ".");
+  $("status").textContent = `Exibindo ${arr.length} de ${dados.length} registros` + (descricaoPeriodo());
   primeiraRender = false;
   atualizarCartoes(filtrados(["periodo"]));   // estatísticas: todas as notificações; a lista e o resumo seguem o período
   atualizarGraficos();
@@ -695,7 +707,7 @@ function atualizarCartoes(arr) {
   $("anelBloq").setAttribute("aria-label", `${pct}% dos bloqueios feitos`);
 }
 
-function inicioTxt() { const i = (window.PAINEL || {}).semanaInicial; return i ? ` Contagem a partir da SE ${i.semana}/${i.ano}.` : ""; }
+function inicioTxt() { const i = (window.PAINEL || {}).semanaInicial; return i ? ` Contagem a partir da SE ${i.semana}/${i.ano}; as anteriores estão no Arquivo.` : ""; }
 function subtitulo() {
   const comSemana = dados.filter(r => r.semana_epi);
   if (!comSemana.length) { $("subtitulo").textContent = "Notificações do SINAN"; return; }
@@ -807,9 +819,9 @@ async function iniciar() {
     if (!res.ok) throw new Error(res.status);
     dados = await res.json();
     const ini = (window.PAINEL || {}).semanaInicial;
-    if (ini) {   // ignora notificações de semanas anteriores à inicial
+    if (ini) {   // semanas anteriores à inicial ficam no arquivo: guardadas, mas fora da contagem
       const corte = ini.ano * 100 + ini.semana;
-      dados = dados.filter(r => (r.ano_epi * 100 + r.semana_epi) >= corte);
+      dados.forEach(r => { r.arquivada = (r.ano_epi * 100 + r.semana_epi) < corte; });
     }
     // bairro que é só número (ex.: "88") quase sempre é o número da casa digitado no campo errado
     dados.forEach(r => {
@@ -844,24 +856,43 @@ async function iniciar() {
 
 ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca", "soRevisar"].forEach(id => $(id).addEventListener("input", render));
 
+const NOMES_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const rotuloMes = ym => `${NOMES_MES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
+function descricaoPeriodo() {
+  if (mesSel) return ` (${rotuloMes(mesSel)}).`;
+  return { novas: ` (novas: últimos ${DIAS_NOVA_FILTRO} dias).`, recentes: ` (últimos ${DIAS_PRAZO} dias).`, trinta: " (últimos 30 dias).",
+           antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: antes da contagem).", todas: "." }[periodo] || ".";
+}
 function marcarPeriodo() {
-  const recentes = dados.filter(r => (diasDesde(r.data_notificacao) ?? 999) <= DIAS_PRAZO);
-  const antigas = dados.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
+  const ativos = dados.filter(r => !r.arquivada);
+  const ate = n => ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) <= n).length;
+  const antigas = ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
   const semBloq = antigas.filter(r => estadoBloq(r) !== "feito").length;
-  const rot = { recentes: `Últimos ${DIAS_PRAZO} dias (${recentes.length})`,
-                antigas: `Mais antigas (${antigas.length})` + (semBloq ? ` · ${semBloq} s/ bloqueio` : ""),
-                todas: `Todas (${dados.length})` };
+  const rot = { novas: `Novas ${DIAS_NOVA_FILTRO}d (${ate(DIAS_NOVA_FILTRO)})`,
+                recentes: `${DIAS_PRAZO}d (${ate(DIAS_PRAZO)})`,
+                trinta: `30d (${ate(30)})`,
+                antigas: `Antigas (${antigas.length})`,
+                todas: `Todas (${ativos.length})`,
+                arquivo: `Arquivo (${dados.length - ativos.length})` };
   document.querySelectorAll("#periodoSeg button").forEach(b => {
     b.textContent = rot[b.dataset.p];
-    b.classList.toggle("ligado", b.dataset.p === periodo);
-    b.setAttribute("aria-pressed", b.dataset.p === periodo);
+    if (b.dataset.p === "antigas") b.title = `Mais de ${DIAS_PRAZO} dias` + (semBloq ? ` · ${semBloq} ainda sem bloqueio feito` : "");
+    const lig = !mesSel && b.dataset.p === periodo;
+    b.classList.toggle("ligado", lig);
+    b.setAttribute("aria-pressed", lig);
   });
+  const sel = $("mesSel"), meses = [...new Set(dados.map(r => (r.data_notificacao || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+  sel.innerHTML = '<option value="">Por mês…</option>' + meses.map(m =>
+    `<option value="${m}">${rotuloMes(m)} (${dados.filter(r => (r.data_notificacao || "").slice(0, 7) === m).length})</option>`).join("");
+  sel.value = mesSel;
+  sel.classList.toggle("ligado", !!mesSel);
 }
-document.querySelectorAll("#periodoSeg button").forEach(b => b.onclick = () => { periodo = b.dataset.p; render(); });
+document.querySelectorAll("#periodoSeg button").forEach(b => b.onclick = () => { periodo = b.dataset.p; mesSel = ""; render(); });
+$("mesSel").onchange = ev => { mesSel = ev.target.value; render(); };
 $("ruralToggle").onclick = () => { ruralAberta = !ruralAberta; render(); };
 
 $("limpar").onclick = () => {
-  periodo = "todas";
+  periodo = "todas"; mesSel = "";
   ["semana", "doenca", "bairro", "zona", "faixa", "unidade", "bloqueio", "busca"].forEach(id => { $(id).value = ""; });
   $("soRevisar").checked = false;
   $("busca").dispatchEvent(new Event("input"));
@@ -913,6 +944,7 @@ function agrupamentosDaLista(lista) {
 }
 
 let zonaResumo = "Urbana";
+let formatoResumo = "completo";   // "completo" ou "curto" (só nome, endereço e número, por bairro)
 // Resumo para o WhatsApp: notificações dos últimos 14 dias (prazo do bloqueio), respeitando os demais filtros.
 const baseResumo = () => filtrados(["semana", "periodo"]).filter(r => { const d = diasDesde(r.data_notificacao); return d !== null && d >= 0 && d <= DIAS_PRAZO; });
 function somaDias(iso, n) { const d = new Date(Date.parse(iso) + n * 864e5); return d.toISOString().slice(0, 10); }
@@ -933,12 +965,40 @@ function atualizarBotoesZona() {
     $(id).setAttribute("aria-pressed", zonaResumo === z);
   });
 }
+["completo", "curto"].forEach(f => $("fmt_" + f).onclick = () => {
+  formatoResumo = f;
+  ["completo", "curto"].forEach(x => { $("fmt_" + x).classList.toggle("ligado", x === f); $("fmt_" + x).setAttribute("aria-pressed", x === f); });
+  atualizarResumo();
+});
 $("zonaUrbanaBtn").onclick = () => { zonaResumo = "Urbana"; atualizarResumo(); };
 $("zonaRuralBtn").onclick = () => { zonaResumo = "Rural"; atualizarResumo(); };
 
 const DIAS_NOVA = 3;   // notificação "nova" no resumo: dos últimos 3 dias
 const ehNova = r => { const d = diasDesde(r.data_notificacao); return d !== null && d !== undefined && d <= DIAS_NOVA; };
+function montarResumoCurto() {
+  const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
+  const lista = baseResumo()
+    .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"))
+    .sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.nome_exibicao || "").localeCompare(b.nome_exibicao || "", "pt-BR"));
+  const titulo = `Endereços dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}`;
+  if (!lista.length) return { titulo, texto: "" };
+  const linhas = ["\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖", `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`, ""];
+  let bairro = null;
+  lista.forEach(r => {
+    const nomeB = r.bairro || "Sem bairro";
+    if (nomeB !== bairro) {
+      if (bairro !== null) linhas.push("");
+      bairro = nomeB;
+      const q = lista.filter(x => (x.bairro || "Sem bairro") === bairro).length;
+      linhas.push(`📍 *${bairro}* (${q})`);
+    }
+    const endereco = [r.logradouro, r.numero].filter(Boolean).join(", ") || "Endereço não lido";
+    linhas.push(`• ${r.nome_exibicao || "Nome não lido"} — ${endereco}`);
+  });
+  return { titulo, texto: linhas.join("\n") };
+}
 function montarResumo() {
+  if (formatoResumo === "curto") return montarResumoCurto();
   const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
   const lista = baseResumo()
     .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"))
@@ -1240,12 +1300,12 @@ function modoCampo(ligar) {
   const on = document.body.classList.contains("campo");
   if (ligar === on) return;
   if (ligar) {
-    antesCampo = { rural: ruralAberta, periodo, bloqueio: $("bloqueio").value, ordenacao: { ...ordenacao }, agrupar: agruparBairro };
-    periodo = "recentes"; agruparBairro = false; ruralAberta = true;
+    antesCampo = { rural: ruralAberta, periodo, mes: mesSel, bloqueio: $("bloqueio").value, ordenacao: { ...ordenacao }, agrupar: agruparBairro };
+    periodo = "recentes"; mesSel = ""; agruparBairro = false; ruralAberta = true;
     $("bloqueio").value = "pendente";
     ordenacao = { col: "data", dir: 1 };   // a notificação mais antiga é a que vence primeiro
   } else if (antesCampo) {
-    periodo = antesCampo.periodo; agruparBairro = antesCampo.agrupar; ruralAberta = antesCampo.rural;
+    periodo = antesCampo.periodo; mesSel = antesCampo.mes || ""; agruparBairro = antesCampo.agrupar; ruralAberta = antesCampo.rural;
     $("bloqueio").value = antesCampo.bloqueio; ordenacao = antesCampo.ordenacao;
   }
   document.body.classList.toggle("campo", ligar);

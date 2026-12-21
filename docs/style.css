@@ -904,3 +904,15 @@ table.rel-sub th{overflow-wrap:normal;word-break:normal;hyphens:none}
 table.rel-sub th:nth-child(n+3):nth-child(-n+6){min-width:96px}
 table.rel-sub th:nth-child(7){min-width:104px}
 table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:230px}
+
+/* filtro por mês na barra */
+.barra #mesSel{flex:0 0 auto;width:auto;min-width:104px;max-width:150px;min-height:36px;padding:4px 28px 4px 10px;font-size:12.5px;border-radius:8px}
+.barra #mesSel.ligado{background-color:var(--navy);color:#fff;border-color:var(--navy)}
+#resumoBox .seg+.seg{margin-left:8px}
+
+/* telas até 1699px: os períodos (e o mês) vão para uma segunda linha, para nada ficar cortado */
+@media (min-width:761px) and (max-width:1699px){
+  .barra{flex-wrap:wrap;overflow-x:visible}
+  .barra .seg.periodo{order:5}
+  .barra #mesSel{order:6}
+}
