@@ -381,20 +381,19 @@ function atualizarBairros() {
 
 let agruparBairro = false;
 let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico)
-// "novas" (3 dias) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias, sem o arquivo) · "todas" (sem o arquivo) · "arquivo"
+// "novas" (3 dias) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias) · "todas" · "arquivo" (só as anteriores à SE inicial)
 let mesSel = "";             // "AAAA-MM": mostra o mês inteiro (inclusive o arquivo)
 const DIAS_NOVA_FILTRO = 3;
-const verArquivo = () => periodo === "arquivo" || !!mesSel;
 const noPeriodo = r => {
   if (mesSel) return (r.data_notificacao || "").slice(0, 7) === mesSel;
   const d = diasDesde(r.data_notificacao) ?? 999;
   switch (periodo) {
-    case "todas": return !r.arquivada;
+    case "todas": return true;
     case "arquivo": return !!r.arquivada;
     case "novas": return d <= DIAS_NOVA_FILTRO;
     case "recentes": return d <= DIAS_PRAZO;
     case "trinta": return d <= 30;
-    default: return d > DIAS_PRAZO && !r.arquivada;
+    default: return d > DIAS_PRAZO;
   }
 };
 let ruralAberta = false;     // a zona rural começa escondida
@@ -411,7 +410,6 @@ function filtrados(ignorar = []) {
   const padrao = ordenacao.col === "padrao" && !agruparBairro;
   return dados
     .filter(r =>
-      (!r.arquivada || verArquivo()) &&
       (!s || semanaLabel(r) === s) &&
       (!d || r.doenca === d) &&
       (!b || r.bairro === b) &&
@@ -707,7 +705,7 @@ function atualizarCartoes(arr) {
   $("anelBloq").setAttribute("aria-label", `${pct}% dos bloqueios feitos`);
 }
 
-function inicioTxt() { const i = (window.PAINEL || {}).semanaInicial; return i ? ` Contagem a partir da SE ${i.semana}/${i.ano}; as anteriores estão no Arquivo.` : ""; }
+function inicioTxt() { return ""; }   // o arquivo agora entra nos totais; sem aviso de corte
 function subtitulo() {
   const comSemana = dados.filter(r => r.semana_epi);
   if (!comSemana.length) { $("subtitulo").textContent = "Notificações do SINAN"; return; }
@@ -861,10 +859,10 @@ const rotuloMes = ym => `${NOMES_MES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(
 function descricaoPeriodo() {
   if (mesSel) return ` (${rotuloMes(mesSel)}).`;
   return { novas: ` (novas: últimos ${DIAS_NOVA_FILTRO} dias).`, recentes: ` (últimos ${DIAS_PRAZO} dias).`, trinta: " (últimos 30 dias).",
-           antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: antes da contagem).", todas: "." }[periodo] || ".";
+           antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: notificações antigas, anteriores à SE 45).", todas: "." }[periodo] || ".";
 }
 function marcarPeriodo() {
-  const ativos = dados.filter(r => !r.arquivada);
+  const ativos = dados;   // o arquivo também entra em "Todas" e nos totais
   const ate = n => ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) <= n).length;
   const antigas = ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
   const semBloq = antigas.filter(r => estadoBloq(r) !== "feito").length;
@@ -873,7 +871,7 @@ function marcarPeriodo() {
                 trinta: `30d (${ate(30)})`,
                 antigas: `Antigas (${antigas.length})`,
                 todas: `Todas (${ativos.length})`,
-                arquivo: `Arquivo (${dados.length - ativos.length})` };
+                arquivo: `Arquivo (${dados.filter(r => r.arquivada).length})` };
   document.querySelectorAll("#periodoSeg button").forEach(b => {
     b.textContent = rot[b.dataset.p];
     if (b.dataset.p === "antigas") b.title = `Mais de ${DIAS_PRAZO} dias` + (semBloq ? ` · ${semBloq} ainda sem bloqueio feito` : "");
