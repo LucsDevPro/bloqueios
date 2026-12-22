@@ -983,14 +983,45 @@ function inicioNovas() {
   return d.toISOString().slice(0, 10);
 }
 const ehNova = r => !!r.data_notificacao && r.data_notificacao >= inicioNovas() && r.data_notificacao <= hojeISO();
+// cabeçalho do resumo (igual no completo e no "só endereços"): casos, bloqueios, novas, prazos e agrupamentos
+function cabecalhoResumo(lista, rotuloZona) {
+  const cont = d => lista.filter(r => r.doenca === d).length;
+  const partes = [];
+  if (cont("Dengue")) partes.push(`${cont("Dengue")} dengue`);
+  if (cont("Chikungunya")) partes.push(`${cont("Chikungunya")} chikungunya`);
+  if (cont("REVISAR")) partes.push(`${cont("REVISAR")} a conferir`);
+  const feitos = lista.filter(r => estadoBloq(r) === "feito").length;
+  const naoFeitos = lista.filter(r => estadoBloq(r) === "nao").length;
+  const pendentes = lista.length - feitos - naoFeitos;
+  const vencendo = lista.filter(r => estadoBloq(r) !== "feito" && DIAS_PRAZO - diasDesde(r.data_notificacao) <= 3).length;
+  const novas = lista.filter(ehNova).length;
+  return [
+    "\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖",
+    `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
+    `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
+    `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
+    ...(novas ? [`🆕 ${novas} ${novas === 1 ? "nova" : "novas"} nos últimos ${DIAS_UTEIS_NOVA} dias úteis`] : []),
+    ...(vencendo ? [`⚠️ ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
+    ...agrupamentosDaLista(lista).map(t => `🔔 Agrupamento: ${t}`),
+    ...(naoFeitos ? [`Motivos de não feito: ${[...contar(lista.filter(r => estadoBloq(r) === "nao"), motivoBloq)].map(([m, n]) => `${m} (${n})`).join(", ")}`] : []),
+    "",
+  ];
+}
+// bairros com mais notificações primeiro; "Verificar" e sem bairro por último; dentro do bairro, o desempate recebido
+function ordenarPorBairro(lista, desempate) {
+  const nb = r => r.bairro || "Sem bairro", cont = new Map();
+  lista.forEach(r => cont.set(nb(r), (cont.get(nb(r)) || 0) + 1));
+  const fim = r => (nb(r) === "Verificar" || nb(r) === "Sem bairro") ? 1 : 0;
+  return [...lista].sort((a, b) => fim(a) - fim(b) || cont.get(nb(b)) - cont.get(nb(a)) || nb(a).localeCompare(nb(b), "pt-BR") || desempate(a, b));
+}
 function montarResumoCurto() {
   const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
-  const lista = baseResumo()
-    .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"))
-    .sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.nome_exibicao || "").localeCompare(b.nome_exibicao || "", "pt-BR"));
+  let lista = baseResumo()
+    .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"));
   const titulo = `Endereços dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}`;
   if (!lista.length) return { titulo, texto: "" };
-  const linhas = ["\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖", `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`, ""];
+  lista = ordenarPorBairro(lista, (a, b) => (a.nome_exibicao || "").localeCompare(b.nome_exibicao || "", "pt-BR"));
+  const linhas = cabecalhoResumo(lista, rotuloZona);
   let bairro = null;
   lista.forEach(r => {
     const nomeB = r.bairro || "Sem bairro";
@@ -1008,32 +1039,12 @@ function montarResumoCurto() {
 function montarResumo() {
   if (formatoResumo === "curto") return montarResumoCurto();
   const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
-  const lista = baseResumo()
-    .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"))
-    .sort((a, b) => (a.bairro || "~").localeCompare(b.bairro || "~", "pt-BR") || (a.data_notificacao || "").localeCompare(b.data_notificacao || ""));
+  let lista = baseResumo()
+    .filter(r => (zonaDe(r) === "Rural") === (zonaResumo === "Rural"));
   const titulo = `Resumo dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}`;
   if (!lista.length) return { titulo, texto: "" };
-  const cont = d => lista.filter(r => r.doenca === d).length;
-  const partes = [];
-  if (cont("Dengue")) partes.push(`${cont("Dengue")} dengue`);
-  if (cont("Chikungunya")) partes.push(`${cont("Chikungunya")} chikungunya`);
-  if (cont("REVISAR")) partes.push(`${cont("REVISAR")} a conferir`);
-  const feitos = lista.filter(r => estadoBloq(r) === "feito").length;
-  const naoFeitos = lista.filter(r => estadoBloq(r) === "nao").length;
-  const pendentes = lista.length - feitos - naoFeitos;
-  const vencendo = lista.filter(r => estadoBloq(r) !== "feito" && DIAS_PRAZO - diasDesde(r.data_notificacao) <= 3).length;
-  const novas = lista.filter(ehNova).length;
-  const linhas = [
-    "\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖",
-    `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
-    `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
-    `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
-    ...(novas ? [`🆕 ${novas} ${novas === 1 ? "nova" : "novas"} nos últimos ${DIAS_UTEIS_NOVA} dias úteis`] : []),
-    ...(vencendo ? [`⚠️ ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
-    ...agrupamentosDaLista(lista).map(t => `🔔 Agrupamento: ${t}`),
-    ...(naoFeitos ? [`Motivos de não feito: ${[...contar(lista.filter(r => estadoBloq(r) === "nao"), motivoBloq)].map(([m, n]) => `${m} (${n})`).join(", ")}`] : []),
-    "",
-  ];
+  lista = ordenarPorBairro(lista, (a, b) => (a.data_notificacao || "").localeCompare(b.data_notificacao || ""));
+  const linhas = cabecalhoResumo(lista, rotuloZona);
   let bairro = null, n = 0;
   lista.forEach(r => {
     const nomeB = r.bairro || "Sem bairro";

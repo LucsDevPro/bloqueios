@@ -68,7 +68,11 @@ def montar(regs, bloq, h, rural):
     regs = [corrigir_bairro(r) for r in regs]
     lista = [r for r in regs if r.get("data_notificacao") and 0 <= (h - date.fromisoformat(r["data_notificacao"])).days <= DIAS_PRAZO
              and (r.get("zona") == "Rural") == rural]
-    lista.sort(key=lambda r: ((r.get("bairro") or "~").lower(), r["data_notificacao"]))
+    # bairros com mais notificações primeiro; "Verificar" e sem bairro por último
+    cont_b = Counter(r.get("bairro") or "Sem bairro" for r in lista)
+    ultimo = lambda b: b in ("Verificar", "Sem bairro")
+    lista.sort(key=lambda r: (ultimo(r.get("bairro") or "Sem bairro"), -cont_b[r.get("bairro") or "Sem bairro"],
+                              (r.get("bairro") or "Sem bairro").lower(), r["data_notificacao"]))
     zona = "zona rural" if rural else "zona urbana"
     if not lista:
         return [TITULO + f"\n*Notificações dos últimos {DIAS_PRAZO} dias · {zona}*\nNenhuma notificação."]
