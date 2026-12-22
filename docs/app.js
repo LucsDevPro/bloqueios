@@ -381,16 +381,15 @@ function atualizarBairros() {
 
 let agruparBairro = false;
 let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico)
-// "novas" (3 dias) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias) · "todas" · "arquivo" (só as anteriores à SE inicial)
+// "novas" (5 dias úteis) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias) · "todas" · "arquivo" (só as anteriores à SE inicial)
 let mesSel = "";             // "AAAA-MM": mostra o mês inteiro (inclusive o arquivo)
-const DIAS_NOVA_FILTRO = 3;
 const noPeriodo = r => {
   if (mesSel) return (r.data_notificacao || "").slice(0, 7) === mesSel;
   const d = diasDesde(r.data_notificacao) ?? 999;
   switch (periodo) {
     case "todas": return true;
     case "arquivo": return !!r.arquivada;
-    case "novas": return d <= DIAS_NOVA_FILTRO;
+    case "novas": return ehNova(r);
     case "recentes": return d <= DIAS_PRAZO;
     case "trinta": return d <= 30;
     default: return d > DIAS_PRAZO;
@@ -858,7 +857,7 @@ const NOMES_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "
 const rotuloMes = ym => `${NOMES_MES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
 function descricaoPeriodo() {
   if (mesSel) return ` (${rotuloMes(mesSel)}).`;
-  return { novas: ` (novas: últimos ${DIAS_NOVA_FILTRO} dias).`, recentes: ` (últimos ${DIAS_PRAZO} dias).`, trinta: " (últimos 30 dias).",
+  return { novas: " (novas: últimos 5 dias úteis).", recentes: ` (últimos ${DIAS_PRAZO} dias).`, trinta: " (últimos 30 dias).",
            antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: notificações antigas, anteriores à SE 45).", todas: "." }[periodo] || ".";
 }
 function marcarPeriodo() {
@@ -866,7 +865,7 @@ function marcarPeriodo() {
   const ate = n => ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) <= n).length;
   const antigas = ativos.filter(r => (diasDesde(r.data_notificacao) ?? 999) > DIAS_PRAZO);
   const semBloq = antigas.filter(r => estadoBloq(r) !== "feito").length;
-  const rot = { novas: `Novas ${DIAS_NOVA_FILTRO}d (${ate(DIAS_NOVA_FILTRO)})`,
+  const rot = { novas: `Novas 5 d.u. (${ativos.filter(ehNova).length})`,
                 recentes: `${DIAS_PRAZO}d (${ate(DIAS_PRAZO)})`,
                 trinta: `30d (${ate(30)})`,
                 antigas: `Antigas (${antigas.length})`,
@@ -971,8 +970,18 @@ function atualizarBotoesZona() {
 $("zonaUrbanaBtn").onclick = () => { zonaResumo = "Urbana"; atualizarResumo(); };
 $("zonaRuralBtn").onclick = () => { zonaResumo = "Rural"; atualizarResumo(); };
 
-const DIAS_NOVA = 3;   // notificação "nova" no resumo: dos últimos 3 dias
-const ehNova = r => { const d = diasDesde(r.data_notificacao); return d !== null && d !== undefined && d <= DIAS_NOVA; };
+// "Nova" = notificada nos últimos 5 dias úteis (segunda a sexta; feriados não são descontados)
+const DIAS_UTEIS_NOVA = 5;
+function inicioNovas() {
+  const d = new Date(hojeISO() + "T12:00:00Z");
+  for (let n = 0; ;) {
+    const w = d.getUTCDay();
+    if (w !== 0 && w !== 6 && ++n === DIAS_UTEIS_NOVA) break;
+    d.setUTCDate(d.getUTCDate() - 1);
+  }
+  return d.toISOString().slice(0, 10);
+}
+const ehNova = r => !!r.data_notificacao && r.data_notificacao >= inicioNovas() && r.data_notificacao <= hojeISO();
 function montarResumoCurto() {
   const rotuloZona = zonaResumo === "Rural" ? "zona rural" : "zona urbana";
   const lista = baseResumo()
@@ -1018,7 +1027,7 @@ function montarResumo() {
     `*Notificações dos últimos ${DIAS_PRAZO} dias · ${rotuloZona}*`,
     `${lista.length} ${lista.length === 1 ? "caso" : "casos"} (${partes.join(", ")})`,
     `Bloqueios: ${feitos} feito${feitos === 1 ? "" : "s"}, ${naoFeitos} não feito${naoFeitos === 1 ? "" : "s"}, ${pendentes} pendente${pendentes === 1 ? "" : "s"}`,
-    ...(novas ? [`🆕 ${novas} ${novas === 1 ? "nova" : "novas"} nos últimos ${DIAS_NOVA} dias`] : []),
+    ...(novas ? [`🆕 ${novas} ${novas === 1 ? "nova" : "novas"} nos últimos ${DIAS_UTEIS_NOVA} dias úteis`] : []),
     ...(vencendo ? [`⚠️ ${vencendo} ${vencendo === 1 ? "prazo vence" : "prazos vencem"} em até 3 dias`] : []),
     ...agrupamentosDaLista(lista).map(t => `🔔 Agrupamento: ${t}`),
     ...(naoFeitos ? [`Motivos de não feito: ${[...contar(lista.filter(r => estadoBloq(r) === "nao"), motivoBloq)].map(([m, n]) => `${m} (${n})`).join(", ")}`] : []),
