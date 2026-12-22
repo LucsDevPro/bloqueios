@@ -8,7 +8,7 @@ import requests
 
 ARQ, CACHE = "docs/notificacoes.json", "docs/geocache.json"
 URL = "https://nominatim.openstreetmap.org/search"
-UA = "painel-sinan-ponta-pora/1.0 (vigilancia em saude; github.com/LucsDevPro/painel-sinan)"
+UA = "bloqueios-ponta-pora/1.0 (vigilancia em saude; github.com/LucsDevPro/bloqueios)"
 MAX_BUSCAS = 60
 # caixa aproximada de Ponta Porã e entorno rural (sul, oeste, norte, leste)
 CAIXA = (-23.20, -56.30, -21.90, -55.20)

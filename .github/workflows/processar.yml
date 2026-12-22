@@ -124,7 +124,7 @@ jobs:
       - name: Publicar dados atualizados
         if: ${{ inputs.modo_portal != 'diagnostico' && inputs.modo_portal != 'classificacao' }}
         run: |
-          git config user.name "painel-sinan-bot"
+          git config user.name "bloqueios-bot"
           git config user.email "actions@users.noreply.github.com"
           git add docs/notificacoes.json docs/geocache.json docs/estado.json
           if git diff --cached --quiet; then

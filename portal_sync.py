@@ -103,7 +103,7 @@ def proxima_pagina(html):
 class Portal:
     def __init__(self):
         self.s = requests.Session()
-        self.s.headers["User-Agent"] = "painel-sinan/1.0 (vigilancia epidemiologica)"
+        self.s.headers["User-Agent"] = "bloqueios/1.0 (vigilancia epidemiologica)"
         self.html = ""
         self.csrf_xhr = None
 

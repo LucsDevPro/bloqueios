@@ -29,7 +29,7 @@ def montar(novas):
         linhas.append(f"• {r.get('nome_exibicao','')} · {r.get('doenca','')} · {d}\n  {end}{rural}")
     if len(novas) > MAX_DETALHE:
         linhas.append(f"… e mais {len(novas) - MAX_DETALHE}. Veja no painel.")
-    linhas.append("Prazo do bloqueio: 14 dias.\nhttps://lucsdevpro.github.io/painel-sinan/")
+    linhas.append("Prazo do bloqueio: 14 dias.\nhttps://lucsdevpro.github.io/bloqueios/")
     return "\n".join(linhas)
 
 def enviar(texto):
