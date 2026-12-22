@@ -48,6 +48,7 @@ Configuração única:
 
 ## Recursos de vigilância
 
+- **Arquivo:** notificação com mais de 30 dias é arquivada automaticamente (`DIAS_ARQUIVO` em `docs/app.js`), mas continua visível e nos totais; o filtro "Arquivo" mostra só essas.
 - **Notificação nova:** notificada nos últimos 5 dias úteis (segunda a sexta, feriados não descontados). Aparece como 🆕 no resumo e no filtro "Novas 5 d.u.".
 - **Prazo do bloqueio:** 14 dias a partir da data da notificação (`DIAS_PRAZO` em `docs/app.js`). Pendentes e "não feitos" ficam em âmbar nos últimos 3 dias e em vermelho depois do prazo. O filtro Bloqueio tem a opção "Atrasado".
 - **Abrir no mapa:** link do Google Maps com rua, número e bairro. "Agrupar por bairro" e "Rota do dia" (pendentes agrupados por bairro) ajudam a montar o roteiro.

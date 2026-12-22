@@ -196,6 +196,7 @@ function bloqResumo(r) {
 const hojeISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 // ---- Prazo do bloqueio (14 dias a partir da data da notificação) ----
+const DIAS_ARQUIVO = 30;   // depois disso a notificação passa para o arquivo (segue visível)
 const DIAS_PRAZO = 14;
 const diasDesde = iso => iso ? Math.round((Date.parse(hojeISO()) - Date.parse(iso)) / 864e5) : null;
 function prazoInfo(r) {
@@ -381,7 +382,7 @@ function atualizarBairros() {
 
 let agruparBairro = false;
 let periodo = "recentes";    // padrão: últimos 14 dias (prazo do bloqueio químico)
-// "novas" (5 dias úteis) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias) · "todas" · "arquivo" (só as anteriores à SE inicial)
+// "novas" (5 dias úteis) · "recentes" (14) · "trinta" (30) · "antigas" (>14 dias) · "todas" · "arquivo" (mais de 30 dias)
 let mesSel = "";             // "AAAA-MM": mostra o mês inteiro (inclusive o arquivo)
 const noPeriodo = r => {
   if (mesSel) return (r.data_notificacao || "").slice(0, 7) === mesSel;
@@ -815,11 +816,8 @@ async function iniciar() {
     const res = await fetch("notificacoes.json");
     if (!res.ok) throw new Error(res.status);
     dados = await res.json();
-    const ini = (window.PAINEL || {}).semanaInicial;
-    if (ini) {   // semanas anteriores à inicial ficam no arquivo: guardadas, mas fora da contagem
-      const corte = ini.ano * 100 + ini.semana;
-      dados.forEach(r => { r.arquivada = (r.ano_epi * 100 + r.semana_epi) < corte; });
-    }
+    // com mais de 30 dias a notificação vai para o arquivo: continua guardada e visível (Todas, Antigas, Por mês e Arquivo)
+    dados.forEach(r => { r.arquivada = (diasDesde(r.data_notificacao) ?? 0) > DIAS_ARQUIVO; });
     // bairro que é só número (ex.: "88") quase sempre é o número da casa digitado no campo errado
     dados.forEach(r => {
       if (/^\d+$/.test((r.bairro || "").trim())) {
@@ -859,7 +857,7 @@ const rotuloMes = ym => `${NOMES_MES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(
 function descricaoPeriodo() {
   if (mesSel) return ` (${rotuloMes(mesSel)}).`;
   return { novas: " (novas: últimos 5 dias úteis).", recentes: ` (últimos ${DIAS_PRAZO} dias).`, trinta: " (últimos 30 dias).",
-           antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: notificações antigas, anteriores à SE 45).", todas: "." }[periodo] || ".";
+           antigas: ` (mais antigas que ${DIAS_PRAZO} dias).`, arquivo: " (arquivo: notificações com mais de 30 dias).", todas: "." }[periodo] || ".";
 }
 function marcarPeriodo() {
   const ativos = dados;   // o arquivo também entra em "Todas" e nos totais
