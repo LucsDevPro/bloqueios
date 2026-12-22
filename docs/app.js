@@ -823,6 +823,7 @@ async function iniciar() {
     // bairro que é só número (ex.: "88") quase sempre é o número da casa digitado no campo errado
     dados.forEach(r => {
       if (/^\d+$/.test((r.bairro || "").trim())) {
+        r.bairro_original = r.bairro; r.bairro = "Verificar";   // mostra "Verificar" no lugar do número
         r.revisar = true; r.pendencias = [...(r.pendencias || []), "bairro (parece número)"];
       }
     });
@@ -1229,7 +1230,7 @@ const ROT_PONTO = { atrasado: "Atrasado", atencao: "Vence em até 3 dias", ok: "
 const CENTRO_PP = [-22.536, -55.726];
 let vistaMapa = "urbana", ultimaVistaMapa = "";
 let mapa = null, camadaMapa = null, geocache = null, geoPedido = false;
-const chaveGeo = r => `${semAcento(r.logradouro)}|${semAcento(r.bairro)}`;
+const chaveGeo = r => `${semAcento(r.logradouro)}|${semAcento(r.bairro_original || r.bairro)}`;
 const nivelPonto = r => estadoBloq(r) === "feito" ? "feito" : estadoBloq(r) === "nao" ? "nao" : (nivelPrazo(r) || "ok");
 
 function atualizarMapa() {

@@ -21,7 +21,8 @@ def ids_antes():
 def montar(novas):
     linhas = [f"\u2800\u2003\u2003\u2003🤖 *MENSAGEM AUTOMÁTICA* 🤖\n🦟 {len(novas)} nova(s) notificação(ões) de dengue/chikungunya"]
     for r in novas[:MAX_DETALHE]:
-        end = ", ".join(x for x in [r.get("logradouro"), r.get("numero"), r.get("bairro")] if x)
+        bairro = "Verificar" if str(r.get("bairro") or "").strip().isdigit() else r.get("bairro")
+        end = ", ".join(x for x in [r.get("logradouro"), r.get("numero"), bairro] if x)
         d = r.get("data_notificacao") or ""
         d = f"{d[8:10]}/{d[5:7]}" if len(d) >= 10 else ""
         rural = " (zona rural)" if r.get("zona") == "Rural" else ""

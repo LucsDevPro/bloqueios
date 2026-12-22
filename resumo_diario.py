@@ -58,7 +58,14 @@ def inicio_novas(h):
                 return d
         d -= timedelta(days=1)
 
+def corrigir_bairro(r):
+    """Bairro que é só número (ex.: "88") quase sempre é o número da casa: mostra "Verificar"."""
+    if re.fullmatch(r"\d+", (r.get("bairro") or "").strip()):
+        return {**r, "bairro": "Verificar"}
+    return r
+
 def montar(regs, bloq, h, rural):
+    regs = [corrigir_bairro(r) for r in regs]
     lista = [r for r in regs if r.get("data_notificacao") and 0 <= (h - date.fromisoformat(r["data_notificacao"])).days <= DIAS_PRAZO
              and (r.get("zona") == "Rural") == rural]
     lista.sort(key=lambda r: ((r.get("bairro") or "~").lower(), r["data_notificacao"]))
