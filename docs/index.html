@@ -51,15 +51,15 @@
     <h2>Mapa dos casos <span class="conta" id="mapaConta"></span></h2>
     <div class="mapa-barra">
       <div class="seg" id="mapaVistas" role="group" aria-label="Área do mapa">
-        <button type="button" data-v="urbana" class="ligado" aria-pressed="true">Zona urbana</button>
-        <button type="button" data-v="rural" aria-pressed="false">Zona rural</button>
+        <button type="button" data-v="urbana" class="ligado" aria-pressed="true"><span class="zona-pref">Zona </span>urbana</button>
+        <button type="button" data-v="rural" aria-pressed="false"><span class="zona-pref">Zona </span>rural</button>
         <button type="button" data-v="todos" aria-pressed="false">Tudo</button>
       </div>
       <button type="button" id="mapaAmpliar" class="sec" aria-pressed="false">Ampliar</button>
     </div>
     <div class="mapa-leg" id="mapaLeg" aria-label="Legenda do mapa"></div>
     <div id="mapa" role="application" aria-label="Mapa com a posição aproximada das ruas dos casos"></div>
-    <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. Clique no mapa para usar a roda do mouse; no celular, dois dedos. Segue os filtros e o período escolhidos abaixo.</p>
+    <p class="muted" id="mapaNota">Posição aproximada da rua, não da casa. <span class="so-pc">Clique no mapa para usar a roda do mouse.</span><span class="so-cel">A página rola normalmente com um dedo: use dois dedos para dar zoom ou toque em Ampliar para mover o mapa com um dedo.</span> Segue os filtros e o período escolhidos abaixo.</p>
   </section>
 
   <div class="sentinela" id="sentinela" aria-hidden="true"></div>

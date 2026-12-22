@@ -1241,7 +1241,7 @@ function atualizarMapa() {
   if (box.hidden) return;
   $("mapaConta").textContent = `${com.length} de ${lista.length} no mapa`;
   if (!mapa) {
-    mapa = L.map("mapa", { scrollWheelZoom: false, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 90, minZoom: 8, maxZoom: 19, attributionControl: true }).setView(CENTRO_PP, 14);
+    mapa = L.map("mapa", { dragging: !L.Browser.mobile, scrollWheelZoom: false, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 90, minZoom: 8, maxZoom: 19, attributionControl: true }).setView(CENTRO_PP, 14);
     // a roda do mouse só dá zoom depois de clicar no mapa (senão atrapalha a rolagem da página)
     mapa.on("click focus", () => mapa.scrollWheelZoom.enable());
     mapa.getContainer().addEventListener("mouseleave", () => mapa.scrollWheelZoom.disable());
@@ -1329,7 +1329,10 @@ $("mapaAmpliar").onclick = () => {
   const g = $("mapaBox").classList.toggle("grande");
   $("mapaAmpliar").textContent = g ? "Reduzir" : "Ampliar";
   $("mapaAmpliar").setAttribute("aria-pressed", g);
-  if (mapa) setTimeout(() => mapa.invalidateSize(), 50);
+  if (mapa) {
+    if (L.Browser.mobile) g ? mapa.dragging.enable() : mapa.dragging.disable();   // no celular: um dedo rola a página, salvo no mapa ampliado
+    setTimeout(() => mapa.invalidateSize(), 50);
+  }
 };
 
 
