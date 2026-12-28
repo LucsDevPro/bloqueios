@@ -1557,5 +1557,24 @@
     "revisar": false,
     "pendencias": [],
     "coleta": 3
+  },
+  {
+    "id": "97ed6810910db472",
+    "origem": "portal",
+    "nome_exibicao": "Clebson D. S. N.",
+    "bairro": "Maria de Lourdes",
+    "logradouro": "Rua Coronel Confucio",
+    "numero": "1313",
+    "zona": "Rural",
+    "endereco": "Rua Coronel Confucio 1313 Maria de Lourdes",
+    "unidade": "AMA Itamarati",
+    "doenca": "Dengue",
+    "faixa_etaria": "40 a 49 anos",
+    "data_notificacao": "2026-12-27",
+    "ano_epi": 2026,
+    "semana_epi": 52,
+    "revisar": false,
+    "pendencias": [],
+    "coleta": 3
   }
 ]
