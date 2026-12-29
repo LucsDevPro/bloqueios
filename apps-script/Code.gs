@@ -7,7 +7,7 @@ const ABA = "Bloqueios";
 const ABA_USU = "Usuários"; // colunas: pin | nome | ativo (sim/não). Sem nenhum usuário ativo, o PIN não é exigido.
 const COLUNAS = ["id", "paciente", "bairro", "logradouro", "nº", "semana", "unidade",
                  "situação", "motivo", "outro motivo", "data feito",
-                 "semana do bloqueio", "quarteirões", "imóveis tratados", "inseticida (L)", "lançado por", "atualizado em"];
+                 "semana do bloqueio", "quarteirões", "imóveis tratados", "inseticida (L)", "duração (min)", "lançado por", "atualizado em"];
 const I = {}; COLUNAS.forEach((c, i) => { I[c] = i; });
 
 // Reorganiza uma tabela antiga para as colunas atuais (colunas novas ficam em branco).
@@ -47,6 +47,7 @@ function aba_() {
     // quarteirões e litros ficam como número, para somar na planilha
     sh.getRange(2, I["quarteirões"] + 1, 999, 1).setNumberFormat("0");
     sh.getRange(2, I["imóveis tratados"] + 1, 999, 1).setNumberFormat("0");
+    sh.getRange(2, I["duração (min)"] + 1, 999, 1).setNumberFormat("0");
     sh.getRange(2, I["inseticida (L)"] + 1, 999, 1).setNumberFormat("0.0#");
     sh.getRange(1, 1, nova.length, COLUNAS.length).setValues(nova);
     sh.getRange(1, 1, 1, COLUNAS.length).setFontWeight("bold");
@@ -101,11 +102,12 @@ function doGet() {
       semana_feito: texto_(r[I["semana do bloqueio"]]),
       quarteiroes: texto_(r[I["quarteirões"]]),
       imoveis: texto_(r[I["imóveis tratados"]]),
+      duracao: texto_(r[I["duração (min)"]]),
       litros: texto_(r[I["inseticida (L)"]]),
     };
   });
   saida._pin = usuarios_().length > 0; // o painel só pede PIN se houver usuários cadastrados
-  saida._v = 6; // versão do script: o painel usa isso para completar linhas antigas
+  saida._v = 7; // versão do script: o painel usa isso para completar linhas antigas
   return json_(saida);
 }
 
@@ -149,6 +151,7 @@ function doPost(e) {
     linha[I["semana do bloqueio"]] = b.semana_feito || "";
     linha[I["quarteirões"]] = b.quarteiroes === "" || b.quarteiroes === undefined ? "" : Number(b.quarteiroes);
     linha[I["imóveis tratados"]] = b.imoveis === "" || b.imoveis === undefined ? "" : Number(b.imoveis);
+    linha[I["duração (min)"]] = b.duracao === "" || b.duracao === undefined ? "" : Number(b.duracao);
     linha[I["inseticida (L)"]] = b.litros === "" || b.litros === undefined ? "" : Number(b.litros);
     linha[I["lançado por"]] = quem;
     linha[I["atualizado em"]] = Utilities.formatDate(new Date(), "America/Campo_Grande", "dd/MM/yyyy HH:mm");

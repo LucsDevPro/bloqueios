@@ -940,3 +940,10 @@ table.rel-sub th:nth-child(2),table.rel-sub td:nth-child(2){min-width:230px}
   .hero .sub{font-size:13px;line-height:1.4}
   .hero .local{font-size:13px}
 }
+
+/* relatório: coluna de duração no detalhe da semana */
+table.rel-sub th:nth-child(n+3):nth-child(-n+7){min-width:90px}
+table.rel-sub th:nth-child(8){min-width:104px}
+table.rel-sub td:nth-child(8){white-space:nowrap}
+.rel-acoes .sec.prim{background:var(--navy);border-color:var(--navy);color:#fff}
+.rel-acoes .sec.prim:hover{filter:brightness(1.12)}
