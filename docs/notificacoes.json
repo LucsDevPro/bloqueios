@@ -1595,5 +1595,24 @@
     "revisar": false,
     "pendencias": [],
     "coleta": 3
+  },
+  {
+    "id": "e98910aee5934e6d",
+    "origem": "portal",
+    "nome_exibicao": "Ana J. L. M.",
+    "bairro": "Itamarati 2",
+    "logradouro": "Travessa Zumbi dos Palmares",
+    "numero": "1220",
+    "zona": "Rural",
+    "endereco": "Travessa Zumbi dos Palmares 1220 Itamarati 2",
+    "unidade": "AMA Itamarati",
+    "doenca": "Dengue",
+    "faixa_etaria": "5 a 9 anos",
+    "data_notificacao": "2026-12-29",
+    "ano_epi": 2026,
+    "semana_epi": 52,
+    "revisar": false,
+    "pendencias": [],
+    "coleta": 3
   }
 ]
