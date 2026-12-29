@@ -1576,5 +1576,24 @@
     "revisar": false,
     "pendencias": [],
     "coleta": 3
+  },
+  {
+    "id": "38c006c2f0b904d2",
+    "origem": "portal",
+    "nome_exibicao": "Flaviane S. P.",
+    "bairro": "Jd. Primavera",
+    "logradouro": "Rua Guaíba",
+    "numero": "657",
+    "zona": "Rural",
+    "endereco": "Rua Guaíba 657 Jd. Primavera",
+    "unidade": "AMA Itamarati",
+    "doenca": "Dengue",
+    "faixa_etaria": "30 a 39 anos",
+    "data_notificacao": "2026-12-28",
+    "ano_epi": 2026,
+    "semana_epi": 52,
+    "revisar": false,
+    "pendencias": [],
+    "coleta": 3
   }
 ]
