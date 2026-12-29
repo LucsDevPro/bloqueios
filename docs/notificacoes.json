@@ -1614,5 +1614,24 @@
     "revisar": false,
     "pendencias": [],
     "coleta": 3
+  },
+  {
+    "id": "8acb2e1d1e3bb11b",
+    "origem": "portal",
+    "nome_exibicao": "Endrio G. V. L.",
+    "bairro": "Vl. Alegrete",
+    "logradouro": "Rua Padre José de Anchieta",
+    "numero": "86",
+    "zona": "Urbana",
+    "endereco": "Rua Padre José de Anchieta 86 Vl. Alegrete",
+    "unidade": "UBS Jose Alberto Ferreira Neves",
+    "doenca": "Dengue",
+    "faixa_etaria": "20 a 29 anos",
+    "data_notificacao": "2026-12-29",
+    "ano_epi": 2026,
+    "semana_epi": 52,
+    "revisar": false,
+    "pendencias": [],
+    "coleta": 3
   }
 ]
