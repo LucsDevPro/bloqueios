@@ -30,6 +30,7 @@
 "lng": -55.8735016,
 "prec": "bairro"
 },
+"fazenda pindorama|sanga puira": null,
 "ladario|88": {
 "lat": -22.5071955,
 "lng": -55.7383195,
@@ -223,6 +224,11 @@
 "rua maria radeke bello|jd. ibirapuera": {
 "lat": -22.5007276,
 "lng": -55.74215,
+"prec": "bairro"
+},
+"rua marly cavalheiro rojas|bosque caranda": {
+"lat": -22.5023381,
+"lng": -55.7376766,
 "prec": "bairro"
 },
 "rua miss maria soares silva|flanboyant residencial park": null,
